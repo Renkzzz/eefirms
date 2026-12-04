@@ -15,12 +15,12 @@ panel,in_register,logical,,Company is still in the register,eefirms archive,,FAL
 panel,status,character,,Register status,RIK + eefirms archive,ettevotja_staatus,"registered, in liquidation, bankrupt or deleted"
 panel,deleted_date,Date,,Date the company left the register,eefirms archive,,First monthly snapshot in which the company was missing (approximate); empty if closed before the archive start
 panel,exit_year,integer,,Year the company closed,eefirms archive,deleted_date,Year of deleted_date; empty if the company is alive or closed before the archive start
-panel,revenue,numeric,EUR,Sales revenue,RIK annual report,Revenue / BusinessIncome,Companies: sales revenue; non-profits: income from business
+panel,revenue,numeric,EUR,Sales revenue,RIK annual report,Revenue / BusinessIncome,"Companies: sales revenue; non-profits: income from business. Banks and insurers: sales revenue as given on the report's cover page (the e-Business Register website shows fee income instead)"
 panel,assets,numeric,EUR,Total assets,RIK annual report,Assets,
 panel,current_assets,numeric,EUR,Current assets,RIK annual report,CurrentAssets,
 panel,noncurrent_assets,numeric,EUR,Non-current assets,RIK annual report,NonCurrentAssets,
 panel,cash,numeric,EUR,Cash and cash equivalents,RIK annual report,CashAndCashEquivalents,
-panel,equity,numeric,EUR,Equity,RIK annual report,Equity / NetAssets,Non-profits: net assets
+panel,equity,numeric,EUR,Equity,RIK annual report,Equity / NetAssets,"Non-profits: net assets. Empty for firms that file the annual report only as a PDF (about 3,400 a year, mostly large firms): for them the open data give only revenue, assets and employees"
 panel,retained_earnings,numeric,EUR,Retained earnings of previous periods,RIK annual report,RetainedEarningsLoss,
 panel,current_liabilities,numeric,EUR,Current liabilities,RIK annual report,CurrentLiabilities,
 panel,noncurrent_liabilities,numeric,EUR,Non-current liabilities,RIK annual report,NonCurrentLiabilities,Often not reported by small firms (empty)
@@ -28,7 +28,7 @@ panel,labour_costs,numeric,EUR,Labour costs,RIK annual report,LaborExpense / Emp
 panel,depreciation,numeric,EUR,Depreciation and impairment,RIK annual report,DepreciationAndImpairmentLossReversal(Neg),Positive number
 panel,operating_profit,numeric,EUR,Operating profit,RIK annual report,TotalProfitLoss / SurplusDeficitFromOperatingActivities,
 panel,profit_before_tax,numeric,EUR,Profit before tax,RIK annual report,TotalProfitLossBeforeTax,
-panel,net_profit,numeric,EUR,Profit for the year,RIK annual report,TotalAnnualPeriodProfitLoss / NetSurplusDeficitForPeriod,
+panel,net_profit,numeric,EUR,Profit for the year,RIK annual report,TotalAnnualPeriodProfitLoss / NetSurplusDeficitForPeriod,"Empty for firms that file the annual report only as a PDF (about 3,400 a year, mostly large firms): for them the open data give only revenue, assets and employees"
 panel,employees,numeric,FTE,Average number of employees (full-time equivalent),RIK annual report,AverageNumberOfEmployeesInFullTimeEquivalentUnits,
 panel,size_class,character,,Size class chosen in the report,RIK,valitud aruanne kategooria,"micro, small, medium or large"
 panel,audited,logical,,The report was audited,RIK,auditi töövõtu liik,"TRUE = audit; FALSE = review or no audit; empty if unknown"

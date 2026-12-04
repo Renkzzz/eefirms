@@ -35,6 +35,7 @@ ee_save <- function(data, file) {
           "1,048,575. Choose fewer years (years = 2022:2024), one sector (sector = \"C\") ",
           "or save as .csv instead.")
   }
+  if (nrow(data) > 200000) say("Saving ", format(nrow(data), big.mark = ","), " rows. This can take a minute.")
   ok <- tryCatch({
     if (ext == "xlsx") writexl::write_xlsx(as.data.frame(data), file) else write_csv_utf8(data, file)
     TRUE

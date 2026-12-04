@@ -164,3 +164,18 @@ Page: `https://www.emta.ee/ariklient/amet-uudised-ja-kontakt/uudised-pressiinfo-
 - Measured on a Windows laptop (release 2026-12-03, 170 MB download): first `ee_panel()` 9 s plus
   download time; later calls in a new R session about 4 s; one year 0.3 s and 104 MB of memory;
   default panel 1.43 million rows, 522 MB of memory.
+
+## Phase 4 findings: acceptance test (2026-12-04)
+
+- **Spot-check firms vs the e-Business Register website** (company page, "Kuva näitajad"): Telia Eesti AS, AS Tallink Grupp, Eesti Energia AS and Bolt Technology OÜ match exactly (revenue and profit, 2023-2025), including the empty values. Swedbank AS: profit matches for 2023-2024 (2025: 310.8 M in the open data, 311.0 M on the website); "revenue" differs because banks have no sales-revenue element. The open data give sales revenue from the PDF cover data (523 M), while the website shows fee income (`ServiceFeeIncome`, 105 M).
+- **PDF filers.** About 3,400 reports a year (mostly large IFRS reporters, e.g. Tallink, Eesti Energia, Bolt) exist only as PDF. For them the open data contain just three PDF cover labels: `Müügitulu`, `Varad` and `Töötajate keskmine arv taandatuna täistööajale` (plus "Konsolideeritud" variants, which we ignore). Profit, equity and all other items are empty, on the website too. Among firms with assets of at least 10 M EUR, 1-6 % lack net_profit in a given year for this reason. Documented in variables.csv.
+- **Student timings** (Windows, R 4.4.1, EBS network, real GitHub server, empty cache):
+  - install line 5 s (source package, no Rtools needed);
+  - first `ee_panel()` 29 s (170 MB);
+  - `ee_panel()` in a new session 5 s, then 2.6 s;
+  - `ee_panel(years = 2024)` 1.2 s;
+  - `ee_save(firms, "my_data.csv")` 59 s (493 MB);
+  - `feols` 0.6 s.
+- **Memory** (peak working set of the whole R process): default panel 1.6-1.8 GB; one year 346 MB.
+- **Offline:** with a cache, the package uses the saved data and says so. With no cache and no internet, it gives a plain error that says to check the connection.
+- **r-universe:** for about 20 minutes after a new universe first appears, its CDN answers "no packages found". Windows binaries are built for R release, oldrel and devel. R 4.4 installs the source package, which needs no compilation.

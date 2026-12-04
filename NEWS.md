@@ -1,3 +1,13 @@
+# eefirms 1.0.0
+
+* First public release. Install from r-universe with the line in README.
+* `ee_save()` says when saving a large table will take a while.
+* The data dictionary (`ee_variables()`) explains why profit and equity are
+  empty for companies that file their annual report only as a PDF, and what
+  "revenue" means for banks.
+* README: the full table is saved as `.csv` (it has more rows than Excel
+  allows), and the first download time is measured (about a minute).
+
 # eefirms 0.9.0
 
 * First version: `ee_panel()`, `ee_firms()`, `ee_taxes()`, `ee_variables()`,
