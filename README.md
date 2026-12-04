@@ -6,6 +6,7 @@ eefirms gives you official data on Estonian companies, such as revenue, profit, 
 
 - **Annual reports** (e-Business Register): every year from 2019
 - **Tax data** (Tax and Customs Board): every quarter from 2022
+- **Register data**: exports by country, owners, board size, pledges and the full register history
 - Updated every month. Closed companies stay in the data (see [Before you write your thesis](#before-you-write-your-thesis)).
 
 ## Quick start
@@ -38,7 +39,7 @@ firms <- ee_panel()
 
 - `library(eefirms)` switches the package on. Run it every time you open RStudio.
 - `firms <- ee_panel()` puts the data into a table called `firms`. **One row = one company in one year.**
-- The first time takes about a minute because the data (170 MB) are downloaded. After that it takes seconds, even without internet.
+- The first time takes about a minute because the data (180 MB) are downloaded. After that it takes seconds, even without internet.
 - To see what each column means, run `ee_variables()`.
 
 ### 3. Keep only what you need
@@ -101,6 +102,23 @@ ee_cite()
 
 Copy the text into your thesis. It includes the data version (a date), so others can repeat your analysis.
 
+## More data
+
+`ee_panel()` is all most theses need. These functions give you the rest of what the e-Business Register publishes. Each returns one table:
+
+```r
+exports <- ee_exports(years = 2024)        # revenue by country (exports)
+acts    <- ee_activities(years = 2024)     # revenue by field of activity
+owners  <- ee_owners()                     # owners that are companies, the state, ...
+mergers <- ee_events(type = "merger")      # register history: mergers, bankruptcies, name changes, ...
+pledges <- ee_pledges()                    # commercial pledges (security for loans)
+```
+
+- **Exports.** `ee_panel()` already has `export_share`, `export_eu_share`, `export_non_eu_share`, `export_countries` and `main_export_country`. `ee_exports()` gives the revenue from every country.
+- **Owners and management.** `ee_firms()` has the number of owners and board members, the share owned by foreign owners, by companies and by the state (`owner_foreign_share`, `owner_entity_share`, `owner_public_share`), and the parent company (`parent_code`). Owners who are people are never named, only counted.
+- **Company facts.** `ee_firms()` also has share capital, municipality, VAT number, website, start of liquidation or bankruptcy, and the number and amount of pledges.
+- **Audits.** `ee_panel()` has the type of audit, the auditor's opinion, a going-concern flag and the audit firm.
+
 ## Before you write your thesis
 
 - **Closed companies (survivorship bias).** If you study only the companies that still exist, results look better than reality. That is why eefirms keeps closed companies in your table.
@@ -123,6 +141,11 @@ Copy the text into your thesis. It includes the data version (a date), so others
 | `ee_panel()` | Main table: one row per company per year |
 | `ee_firms("name")` | Find companies by name or registry code |
 | `ee_taxes()` | Tax data by quarter: taxes paid, turnover, employees |
+| `ee_exports()` | Revenue by country (exports) |
+| `ee_activities()` | Revenue by field of activity |
+| `ee_owners()` | Owners that are companies or other legal entities |
+| `ee_events()` | Register history: founding, mergers, bankruptcy, name changes, ... |
+| `ee_pledges()` | Commercial pledges (security for loans) |
 | `ee_variables()` | What each column means |
 | `ee_save(data, "file.csv")` | Save a table to a CSV or Excel (`.xlsx`) file |
 | `ee_cite()` | How to cite the data |
@@ -160,6 +183,6 @@ All columns: `ee_variables()`.
 
 ## Data sources and licence
 
-- Estonian e-Business Register open data, Centre of Registers and Information Systems (RIK), licence CC BY 4.0.
+- Estonian e-Business Register open data, Centre of Registers and Information Systems (RIK), licence CC BY 4.0: annual reports and register data. People who own or manage companies are never named in eefirms; they are only counted.
 - Estonian Tax and Customs Board (EMTA) open data.
 - eefirms is an independent project, not affiliated with RIK or EMTA. The package code is under the MIT licence.

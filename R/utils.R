@@ -32,6 +32,7 @@ format_mb <- function(bytes) {
 
 format_years <- function(y) {
   y <- sort(unique(y))
+  if (length(y) == 1) return(as.character(y))
   if (length(y) && all(diff(y) == 1)) sprintf("%d-%d", min(y), max(y)) else paste(y, collapse = ", ")
 }
 

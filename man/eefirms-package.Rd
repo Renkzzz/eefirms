@@ -25,6 +25,11 @@ ee_variables()        # what each column means
 \item \code{\link[=ee_panel]{ee_panel()}}: one row per company per year (the main table)
 \item \code{\link[=ee_firms]{ee_firms()}}: find companies by name or registry code
 \item \code{\link[=ee_taxes]{ee_taxes()}}: tax data by quarter
+\item \code{\link[=ee_exports]{ee_exports()}}: revenue by country (exports)
+\item \code{\link[=ee_activities]{ee_activities()}}: revenue by field of activity
+\item \code{\link[=ee_owners]{ee_owners()}}: owners that are companies or other legal entities
+\item \code{\link[=ee_events]{ee_events()}}: register history (founding, mergers, bankruptcy, ...)
+\item \code{\link[=ee_pledges]{ee_pledges()}}: commercial pledges (loan security)
 \item \code{\link[=ee_variables]{ee_variables()}}: what each column means
 \item \code{\link[=ee_save]{ee_save()}}: save a table to Excel or CSV
 \item \code{\link[=ee_cite]{ee_cite()}}: how to cite the data
@@ -36,6 +41,9 @@ ee_variables()        # what each column means
 \itemize{
 \item Annual reports from the Estonian e-Business Register open data (Centre
 of Registers and Information Systems, RIK), from 2019, licence CC BY 4.0.
+\item Register data from the same source: share capital, owners, board size,
+pledges and the full history of register entries. Natural persons are
+never named; they are only counted.
 \item Taxes paid, turnover and employees from the Estonian Tax and Customs
 Board (EMTA) open data, by quarter from 2022.
 }
@@ -59,7 +67,8 @@ newest data.
 
 Downloaded files are saved in the folder given by
 \code{tools::R_user_dir("eefirms", "cache")}, one subfolder per data version
-(about 650 MB each, unpacked so that they load fast). The two newest
+(up to about 1.3 GB each when every table has been downloaded, unpacked
+so that they load fast). The two newest
 versions are kept. You can delete the folder at any time; the data are then
 downloaded again when needed.
 }

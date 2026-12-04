@@ -50,6 +50,15 @@ take_rows <- function(x, i) {
 
 available_years <- function(table) sort(unique(get_manifest()$year[get_manifest()$table == table]))
 
+# Tables added in eefirms 1.1.0 are missing from older (pinned) data versions.
+check_table <- function(table, what) {
+  m <- get_manifest()
+  if (!any(m$table == table)) {
+    abort("This data version (", m$data_version[1], ") has no ", what, ". ",
+          "Remove options(eefirms.version) to use the latest data.")
+  }
+}
+
 check_years <- function(years, table, what) {
   avail <- available_years(table)
   if (!length(avail)) abort("This data version (", get_manifest()$data_version[1], ") has no ", what, ".")

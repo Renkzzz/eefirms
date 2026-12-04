@@ -49,6 +49,11 @@ LEGAL_FORM_ABBR <- c(
 STATUS_EN <- c(R = "registered", L = "in liquidation", N = "bankrupt", D = "deleted")
 SIZE_EN <- c("Mikroettevõtja" = "micro", "Väikeettevõtja" = "small",
              "Keskmise suurusega ettevõtja" = "medium", "Suurettevõtja" = "large")
+OPINION_EN <- c("Märkuseta" = "unmodified", "Märkusega" = "qualified", "Vastupidine" = "adverse",
+                "Avaldamisest loobumine" = "disclaimer")          # "Teostatud (... vt dokument)": only in the PDF -> NA
+ENGAGEMENT_EN <- c("Audit" = "audit", "Ülevaatus" = "review",
+                   "Audiitorkogu näidis - üks revident" = "internal auditor",
+                   "Audiitorkogu näidis - mitu revidenti" = "internal auditor")   # "vt PDF", "tühi vorm" -> NA
 TAXPAYER_EN <- c("Äriühing" = "company", "Mittetulundusühing" = "non-profit", "Sihtasutus" = "foundation",
                  "Valitsus- ja riigiasutus" = "government", "Mitteresident" = "non-resident",
                  "Eestis asuv rahvusvaheline organisatsioon" = "international organisation", "FIE" = "FIE",
@@ -91,6 +96,14 @@ NACE2_DIV_BREAKS <-c(1, 5, 10, 35, 36, 41, 45, 49, 55, 58, 64, 68, 69, 77, 84, 8
 say  <- function(...) cat(format(Sys.time(), "%H:%M:%S"), sprintf(...), "\n")
 fail <- function(...) { msg <- sprintf(...); cat("FAILED:", msg, "\n"); quit(status = 1, save = "no") }
 as_date_ee <- function(x) as.IDate(x, format = "%d.%m.%Y")
+# EHAK place name "Pirita linnaosa, Tallinn, Harju maakond" -> municipality "Tallinn" (the part
+# before the county); "Tartu linn, Tartu maakond" -> "Tartu linn". NA if only the county is known.
+municipality_of <- function(place) {
+  p <- strsplit(ifelse(is.na(place), "", place), ", ", fixed = TRUE)
+  vapply(p, function(z) if (length(z) >= 2 && grepl("maakond$", z[length(z)])) z[length(z) - 1] else NA_character_, "")
+}
+sum_na  <- function(x) if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE)
+mean_na <- function(x) if (all(is.na(x))) NA_real_ else mean(x, na.rm = TRUE)
 div <- function(a, b) fifelse(!is.na(b) & b > 0 & !is.na(a), a / b, NA_real_)
 cutoff_of <- function(f) { m <- regmatches(f, regexpr("kuni_\\d{8}", f)); if (length(m)) as.IDate(sub("kuni_", "", m), "%d%m%Y") else as.IDate(NA) }
 find_file <- function(dir, pattern) {
@@ -99,8 +112,9 @@ find_file <- function(dir, pattern) {
   if (length(f)) f[1] else NA_character_
 }
 # Read a semicolon or comma CSV, from a zip or plain, matching columns by regex.
-# cols: named vector new_name = regex. Missing columns are a hard error (source changed).
-read_src <- function(path, cols = NULL, sep = "auto", char = TRUE, ...) {
+# cols: named vector new_name = regex. Missing columns are a hard error (source changed), except
+# those named in `optional` (columns that older files lack): they are returned as NA.
+read_src <- function(path, cols = NULL, sep = "auto", char = TRUE, optional = character(), ...) {
   if (grepl("\\.zip$", path)) {
     inner <- unzip(path, list = TRUE)$Name[1]
     tmp <- file.path(tempdir(), "unz"); dir.create(tmp, FALSE)
@@ -112,10 +126,12 @@ read_src <- function(path, cols = NULL, sep = "auto", char = TRUE, ...) {
   if (is.null(cols)) return(fread(path, sep = sep, encoding = "UTF-8", na.strings = c("", "NA"),
                                   colClasses = if (char) "character", ...))
   i <- vapply(unname(cols), function(p) { k <- grep(p, h0, ignore.case = TRUE); if (length(k)) k[1] else NA_integer_ }, 1L, USE.NAMES = FALSE)
-  if (anyNA(i)) fail("%s: columns not found: %s", basename(path), paste(names(cols)[is.na(i)], collapse = ", "))
-  d <- fread(path, sep = sep, select = i, encoding = "UTF-8", na.strings = c("", "NA"),
+  miss <- names(cols)[is.na(i)]
+  if (length(setdiff(miss, optional))) fail("%s: columns not found: %s", basename(path), paste(setdiff(miss, optional), collapse = ", "))
+  d <- fread(path, sep = sep, select = i[!is.na(i)], encoding = "UTF-8", na.strings = c("", "NA"),
              colClasses = if (char) "character", ...)
-  setnames(d, h[i], names(cols))
+  setnames(d, h[i[!is.na(i)]], names(cols)[!is.na(i)])
+  for (j in miss) set(d, j = j, value = NA_character_)
   setcolorder(d, names(cols))
   d
 }

@@ -43,3 +43,9 @@ go_offline <- function(srv) {
   options(eefirms.manifest_url = file_url(file.path(srv, "does-not-exist.csv")),
           eefirms.release_url = paste0(file_url(file.path(srv, "nowhere")), "/%s/manifest.csv"))
 }
+
+# Column names of a table as listed in the bundled data dictionary.
+ee_variables_names <- function(table) {
+  v <- read_dictionary()
+  v$name[v$table == table]
+}

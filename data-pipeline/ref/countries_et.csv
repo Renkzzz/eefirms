@@ -1,0 +1,237 @@
+name_et,country_code,country,eu
+Afganistan,AF,Afghanistan,FALSE
+Ahvenamaa,AX,Åland Islands,FALSE
+Albaania,AL,Albania,FALSE
+Alžeeria,DZ,Algeria,FALSE
+Ameerika Samoa,AS,American Samoa,FALSE
+Ameerika Ühendriigid,US,United States,FALSE
+Andorra,AD,Andorra,FALSE
+Angola,AO,Angola,FALSE
+Anguilla,AI,Anguilla,FALSE
+Antarktis,AQ,Antarctica,FALSE
+Antigua ja Barbuda,AG,Antigua & Barbuda,FALSE
+Araabia Ühendemiraadid,AE,United Arab Emirates,FALSE
+Argentina,AR,Argentina,FALSE
+Armeenia,AM,Armenia,FALSE
+Aruba,AW,Aruba,FALSE
+Aserbaidžaan,AZ,Azerbaijan,FALSE
+Austraalia,AU,Australia,FALSE
+Austria,AT,Austria,TRUE
+Bahama,BS,Bahamas,FALSE
+Bahrein,BH,Bahrain,FALSE
+Bangladesh,BD,Bangladesh,FALSE
+Barbados,BB,Barbados,FALSE
+Belau,PW,Palau,FALSE
+Belgia,BE,Belgium,TRUE
+Belize,BZ,Belize,FALSE
+Benin,BJ,Benin,FALSE
+Bermuda,BM,Bermuda,FALSE
+Bhutan,BT,Bhutan,FALSE
+Boliivia,BO,Bolivia,FALSE
+"Bonaire, Sint Eustatius ja Saba",BQ,Caribbean Netherlands,FALSE
+Bosnia ja Hertsegoviina,BA,Bosnia & Herzegovina,FALSE
+Botswana,BW,Botswana,FALSE
+Brasiilia,BR,Brazil,FALSE
+Briti India ookeani ala,IO,British Indian Ocean Territory,FALSE
+Briti Neitsisaared,VG,British Virgin Islands,FALSE
+Brunei Darussalam,BN,Brunei,FALSE
+Bulgaaria,BG,Bulgaria,TRUE
+Burkina Faso,BF,Burkina Faso,FALSE
+Burundi,BI,Burundi,FALSE
+Cabo Verde,CV,Cape Verde,FALSE
+Colombia,CO,Colombia,FALSE
+Cooki saared,CK,Cook Islands,FALSE
+Costa Rica,CR,Costa Rica,FALSE
+Cote d'Ivoire,CI,Côte d’Ivoire,FALSE
+Cote dIvoire,CI,Côte d’Ivoire,FALSE
+Curaçao,CW,Curaçao,FALSE
+Djibouti,DJ,Djibouti,FALSE
+Dominica,DM,Dominica,FALSE
+Dominikaani Vabariik,DO,Dominican Republic,FALSE
+Ecuador,EC,Ecuador,FALSE
+Eesti,EE,Estonia,TRUE
+Egiptus,EG,Egypt,FALSE
+Ekvatoriaal-Guinea,GQ,Equatorial Guinea,FALSE
+El Salvador,SV,El Salvador,FALSE
+Eritrea,ER,Eritrea,FALSE
+Etioopia,ET,Ethiopia,FALSE
+Fidži,FJ,Fiji,FALSE
+Filipiinid,PH,Philippines,FALSE
+Fääri saared,FO,Faroe Islands,FALSE
+Gabon,GA,Gabon,FALSE
+Gambia,GM,Gambia,FALSE
+Ghana,GH,Ghana,FALSE
+Gibraltar,GI,Gibraltar,FALSE
+Grenada,GD,Grenada,FALSE
+Gruusia,GE,Georgia,FALSE
+Gröönimaa,GL,Greenland,FALSE
+Guadeloupe,GP,Guadeloupe,FALSE
+Guam,GU,Guam,FALSE
+Guatemala,GT,Guatemala,FALSE
+Guernsey,GG,Guernsey,FALSE
+Guinea,GN,Guinea,FALSE
+Guinea-Bissau,GW,Guinea-Bissau,FALSE
+Guyana,GY,Guyana,FALSE
+Haiti,HT,Haiti,FALSE
+Heard ja McDonald,HM,Heard & McDonald Islands,FALSE
+Hiina,CN,China,FALSE
+Hispaania,ES,Spain,TRUE
+Holland,NL,Netherlands,TRUE
+Honduras,HN,Honduras,FALSE
+Hongkong,HK,Hong Kong SAR China,FALSE
+Horvaatia,HR,Croatia,TRUE
+Iirimaa,IE,Ireland,TRUE
+Iisrael,IL,Israel,FALSE
+India,IN,India,FALSE
+Indoneesia,ID,Indonesia,FALSE
+Iraak,IQ,Iraq,FALSE
+Iraan,IR,Iran,FALSE
+Island,IS,Iceland,FALSE
+Itaalia,IT,Italy,TRUE
+Jaapan,JP,Japan,FALSE
+Jamaica,JM,Jamaica,FALSE
+Jeemen,YE,Yemen,FALSE
+Jersey,JE,Jersey,FALSE
+Jordaania,JO,Jordan,FALSE
+Kaimanisaared,KY,Cayman Islands,FALSE
+Kambodža,KH,Cambodia,FALSE
+Kamerun,CM,Cameroon,FALSE
+Kanada,CA,Canada,FALSE
+Kasahstan,KZ,Kazakhstan,FALSE
+Katar,QA,Qatar,FALSE
+Kenya,KE,Kenya,FALSE
+Kesk-Aafrika Vabariik,CF,Central African Republic,FALSE
+Komoorid,KM,Comoros,FALSE
+Kongo,CG,Congo - Brazzaville,FALSE
+Kongo DV,CD,Congo - Kinshasa,FALSE
+Korea RDV,KP,North Korea,FALSE
+Korea Vabariik,KR,South Korea,FALSE
+Kosovo,XK,Kosovo,FALSE
+Kreeka,GR,Greece,TRUE
+Kuuba,CU,Cuba,FALSE
+Kuveit,KW,Kuwait,FALSE
+Kõrgõzstan,KG,Kyrgyzstan,FALSE
+Küpros,CY,Cyprus,TRUE
+Laos,LA,Laos,FALSE
+Leedu,LT,Lithuania,TRUE
+Libeeria,LR,Liberia,FALSE
+Liechtenstein,LI,Liechtenstein,FALSE
+Liibanon,LB,Lebanon,FALSE
+Liibüa,LY,Libya,FALSE
+Luksemburg,LU,Luxembourg,TRUE
+Läti,LV,Latvia,TRUE
+Lõuna-Aafrika Vabariik,ZA,South Africa,FALSE
+Lõuna-Sudaan,SS,South Sudan,FALSE
+Macau (Aomen),MO,Macao SAR China,FALSE
+Madagaskar,MG,Madagascar,FALSE
+Makedoonia,MK,North Macedonia,FALSE
+Malaisia,MY,Malaysia,FALSE
+Malawi,MW,Malawi,FALSE
+Maldiivid,MV,Maldives,FALSE
+Mali,ML,Mali,FALSE
+Malta,MT,Malta,TRUE
+Mani saar,IM,Isle of Man,FALSE
+Maroko,MA,Morocco,FALSE
+Marshalli Saared,MH,Marshall Islands,FALSE
+Martinique,MQ,Martinique,FALSE
+Mauritaania,MR,Mauritania,FALSE
+Mauritius,MU,Mauritius,FALSE
+Mayotte,YT,Mayotte,FALSE
+Mehhiko,MX,Mexico,FALSE
+Moldova,MD,Moldova,FALSE
+Monaco,MC,Monaco,FALSE
+Mongoolia,MN,Mongolia,FALSE
+Montenegro,ME,Montenegro,FALSE
+Mosambiik,MZ,Mozambique,FALSE
+Mujal nimetamata territooriumid,,Not specified,
+Myanmar,MM,Myanmar (Burma),FALSE
+"Müük Euroopa Liidu riikidele, muud",,Other EU countries,TRUE
+"Müük väljapoole Euroopa Liidu riike, muud",,Other non-EU countries,FALSE
+"Müük väljaspool Euroopa Liidu riike, muud",,Other non-EU countries,FALSE
+Namiibia,NA,Namibia,FALSE
+Nepal,NP,Nepal,FALSE
+Nicaragua,NI,Nicaragua,FALSE
+Nigeeria,NG,Nigeria,FALSE
+Niger,NE,Niger,FALSE
+Norfolk,NF,Norfolk Island,FALSE
+Norra,NO,Norway,FALSE
+Omaan,OM,Oman,FALSE
+Paapua Uus-Guinea,PG,Papua New Guinea,FALSE
+Pakistan,PK,Pakistan,FALSE
+Palestiina,PS,Palestinian Territories,FALSE
+Panama,PA,Panama,FALSE
+Paraguay,PY,Paraguay,FALSE
+Peruu,PE,Peru,FALSE
+Poola,PL,Poland,TRUE
+Portugal,PT,Portugal,TRUE
+Prantsuse Guajaana,GF,French Guiana,FALSE
+Prantsuse Lõunaalad,TF,French Southern Territories,FALSE
+Prantsuse Polüneesia,PF,French Polynesia,FALSE
+Prantsusmaa,FR,France,TRUE
+Puerto Rico,PR,Puerto Rico,FALSE
+Põhja-Mariaanid,MP,Northern Mariana Islands,FALSE
+Rootsi,SE,Sweden,TRUE
+Rumeenia,RO,Romania,TRUE
+Rwanda,RW,Rwanda,FALSE
+Réunion,RE,Réunion,FALSE
+Saalomoni saared,SB,Solomon Islands,FALSE
+Saint Kitts ja Nevis,KN,St. Kitts & Nevis,FALSE
+Saint Lucia,LC,St. Lucia,FALSE
+Saint Vincent ja Grenadiinid,VC,St. Vincent & Grenadines,FALSE
+Saint-Barthélemy (FRA),BL,St. Barthélemy,FALSE
+Saint-Martin (Prantsuse osa) (FRA),MF,Saint Martin (French part),FALSE
+Saksamaa,DE,Germany,TRUE
+Sambia,ZM,Zambia,FALSE
+Samoa,WS,Samoa,FALSE
+San Marino,SM,San Marino,FALSE
+Sao Tomé ja Principe,ST,São Tomé & Príncipe,FALSE
+Saudi Araabia,SA,Saudi Arabia,FALSE
+Seišellid,SC,Seychelles,FALSE
+Senegal,SN,Senegal,FALSE
+Serbia,RS,Serbia,FALSE
+Sierra Leone,SL,Sierra Leone,FALSE
+Singapur,SG,Singapore,FALSE
+Sint Maarten,SX,Sint Maarten,FALSE
+Slovakkia,SK,Slovakia,TRUE
+Sloveenia,SI,Slovenia,TRUE
+Somaalia,SO,Somalia,FALSE
+Soome,FI,Finland,TRUE
+Sri Lanka,LK,Sri Lanka,FALSE
+Sudaan,SD,Sudan,FALSE
+Suriname,SR,Suriname,FALSE
+Suurbritannia,GB,United Kingdom,FALSE
+Svaasimaa,SZ,Eswatini,FALSE
+Süüria,SY,Syria,FALSE
+Taani,DK,Denmark,TRUE
+Tadžikistan,TJ,Tajikistan,FALSE
+Tai,TH,Thailand,FALSE
+Taiwan,TW,Taiwan,FALSE
+Tansaania,TZ,Tanzania,FALSE
+Timor-Leste,TL,Timor-Leste,FALSE
+Togo,TG,Togo,FALSE
+Tonga,TO,Tonga,FALSE
+Trinidad ja Tobago,TT,Trinidad & Tobago,FALSE
+Tuneesia,TN,Tunisia,FALSE
+Turks ja Caicos,TC,Turks & Caicos Islands,FALSE
+Tuvalu,TV,Tuvalu,FALSE
+Türgi,TR,Turkey,FALSE
+Türkmenistan,TM,Turkmenistan,FALSE
+Tšaad,TD,Chad,FALSE
+Tšehhi,CZ,Czechia,TRUE
+Tšiili,CL,Chile,FALSE
+USA Neitsisaared,VI,U.S. Virgin Islands,FALSE
+Uganda,UG,Uganda,FALSE
+Ukraina,UA,Ukraine,FALSE
+Ungari,HU,Hungary,TRUE
+Uruguay,UY,Uruguay,FALSE
+Usbekistan,UZ,Uzbekistan,FALSE
+Uus-Kaledoonia,NC,New Caledonia,FALSE
+Uus-Meremaa,NZ,New Zealand,FALSE
+Valgevene,BY,Belarus,FALSE
+Vanuatu,VU,Vanuatu,FALSE
+Venemaa,RU,Russia,FALSE
+Venezuela,VE,Venezuela,FALSE
+Vietnam,VN,Vietnam,FALSE
+Zimbabwe,ZW,Zimbabwe,FALSE
+Ühendriikide hajasaared,UM,United States Minor Outlying Islands (the),FALSE
+Šveits,CH,Switzerland,FALSE

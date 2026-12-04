@@ -14,7 +14,9 @@ ELEMENTS <- c("Assets", "CurrentAssets", "NonCurrentAssets", "CashAndCashEquival
               "LaborExpense", "EmployeeExpense", "DepreciationAndImpairmentLossReversal",
               "DepreciationAndImpairmentLossReversalNeg", "TotalProfitLoss", "SurplusDeficitFromOperatingActivities",
               "TotalProfitLossBeforeTax", "TotalAnnualPeriodProfitLoss", "NetSurplusDeficitForPeriod",
-              "AverageNumberOfEmployeesInFullTimeEquivalentUnits")
+              "AverageNumberOfEmployeesInFullTimeEquivalentUnits", "IssuedCapital", "IssuedCapital2", "TotalRevenue")
+# The open data have 26 non-consolidated elements; only LiabilitiesAndNetAssets (= assets) and
+# ServiceFeeIncome (69 banks) are not read. See SOURCES.md.
 PDF_LABELS <- c("Varad" = "Assets", "Müügitulu" = "Revenue",
                 "Töötajate keskmine arv taandatuna täistööajale" = "AverageNumberOfEmployeesInFullTimeEquivalentUnits")
 rik_codes <- character()
@@ -23,10 +25,13 @@ rik_codes <- character()
 f <- find_file(raw, "lihtandmed\\.csv(\\.zip)?$")
 if (need("basic", f)) {
   b <- read_src(f, c(name = "^nimi$", reg_code = "^ariregistri_kood$", form_full = "oiguslik_vorm$",
-                     status_code = "^ettevotja_staatus$", founded = "esmakande", place = "^asukoha_ehak_tekstina$"), sep = ";")
+                     status_code = "^ettevotja_staatus$", founded = "esmakande", place = "^asukoha_ehak_tekstina$",
+                     ehak_code = "^asukoha_ehak_kood$", vat_number = "^kmkr_nr$", register_url = "^teabesysteemi_link$"),
+                sep = ";", optional = c("ehak_code", "vat_number", "register_url"))
   b <- b[form_full != "Füüsilisest isikust ettevõtja"]               # no sole proprietors (persons)
   b[, `:=`(legal_form = unname(LEGAL_FORM_ABBR[form_full]), founded = as_date_ee(founded),
-           county = fifelse(grepl("maakond$", place), sub(" maakond$", "", sub(".*, ", "", place)), NA_character_), place = NULL)]
+           county = fifelse(grepl("maakond$", place), sub(" maakond$", "", sub(".*, ", "", place)), NA_character_),
+           municipality = municipality_of(place), place = NULL)]
   b[is.na(legal_form), legal_form := form_full]
   if (anyDuplicated(b$reg_code)) fail("basic data: duplicate registry codes")
   if (any(!grepl("^\\d{8}$", b$reg_code))) fail("basic data: registry codes that are not 8 digits")
@@ -40,10 +45,24 @@ if (need("general", f)) {
   r <- read_src(f, c(report_id = "^report_id$", filled_id = "aru+anne_report_id$", reg_code = "^registrikood$",
                      legal_form = "iguslik vorm", rik_status = "^staatus$", report_year = "^aruandeaast",
                      consolidated = "konsolideeritud", period_start = "^period_start$", period_end = "^period_end$",
-                     submitted = "^esitatud", engagement = "auditi t", size_class = "^valitud"), sep = ";")
+                     submitted = "^esitatud", engagement = "auditi t", size_class = "^valitud",
+                     opinion = "audiitori otsuse", mod_emphasis = "asjaolu r", mod_other = "muu asjaolu",
+                     mod_going_concern = "tegevuse jatkuvus", auditor_code = "AEV"),
+                sep = ";", optional = c("opinion", "mod_emphasis", "mod_other", "mod_going_concern", "auditor_code"))
+  blank <- c("engagement", "opinion", "mod_emphasis", "mod_other", "mod_going_concern", "auditor_code")   # blanks are " "
+  for (j in blank) set(r, j = j, value = { v <- trimws(r[[j]]); fifelse(v == "", NA_character_, v) })
   r[, `:=`(join_id = fcoalesce(filled_id, report_id), filled_id = NULL, report_year = as.integer(report_year),
            consolidated = consolidated == "Jah", period_start = as_date_ee(period_start),
-           period_end = as_date_ee(period_end), submitted = as_date_ee(submitted))]
+           period_end = as_date_ee(period_end), submitted = as_date_ee(submitted),
+           auditor_code = fifelse(grepl("^\\d{8}$", auditor_code), auditor_code, NA_character_),
+           going_concern = fifelse(is.na(opinion), NA, !is.na(mod_going_concern)),
+           emphasis_of_matter = fifelse(is.na(opinion), NA, !is.na(mod_emphasis)),
+           other_matter = fifelse(is.na(opinion), NA, !is.na(mod_other)))]
+  r[, c("mod_emphasis", "mod_other", "mod_going_concern") := NULL]
+  unk <- r[!is.na(opinion) & !opinion %in% names(OPINION_EN) & !grepl("^Teostatud", opinion), unique(opinion)]
+  if (length(unk)) fail("general data: unknown audit opinion texts: %s", paste(unk, collapse = " | "))
+  r[, audit_opinion := unname(OPINION_EN[opinion])][, opinion := NULL]
+  r[is.na(audit_opinion), c("going_concern", "emphasis_of_matter", "other_matter") := NA]
   if (anyDuplicated(r$report_id)) fail("general data: duplicate report_id")
   saveRDS(r, file.path(out, "reports.rds")); note("general", f, nrow(r)); rik_codes <- union(rik_codes, r$reg_code)
   say("general data: %d reports, years %s", nrow(r), paste(range(r$report_year), collapse = "-"))
@@ -55,6 +74,9 @@ if (need("emtak", f)) {
   e <- read_src(f, c(join_id = "^report_id$", emtak_code = "^emtak$", rev = "Jaotatud", main = "tegevusala", emtak_version = "version"), sep = ";")
   n <- nrow(e)
   e[, rev := as.numeric(rev)][, main := main %in% "jah"]
+  # long table: revenue by activity (EMTAK code) per report
+  a <- e[!is.na(emtak_code), .(revenue = sum_na(rev), main = any(main)), by = .(join_id, emtak_code, emtak_version)]
+  saveRDS(a, file.path(out, "activities.rds")); rm(a)
   setorder(e, join_id, -main, -rev, na.last = TRUE)
   e <- unique(e, by = "join_id")[, .(join_id, emtak_code, emtak_version)]
   saveRDS(e, file.path(out, "sectors.rds")); note("emtak", f, n)
@@ -66,6 +88,8 @@ if (need("geo", f)) {
   g <- read_src(f, c(report_id = "^report_id$", country = "Riigi", v = "piirkondade"), sep = ";")
   n <- nrow(g)
   g[, `:=`(country = trimws(gsub("^u?[\"']+|[\"']+$", "", country)), v = as.numeric(v))]
+  # long table: revenue by country per report (Estonian names; mapped to ISO codes in lib/build.R)
+  saveRDS(g[!is.na(country), .(revenue = sum_na(v)), by = .(report_id, country)], file.path(out, "geo.rds"))
   g <- g[, .(total = sum(v, na.rm = TRUE), abroad = sum(v[country != "Eesti"], na.rm = TRUE)), by = report_id]
   g <- g[, .(report_id, export_share = fifelse(total > 0, abroad / total, NA_real_))]
   g[export_share < 0 | export_share > 1, export_share := NA_real_]   # negative correction rows make the share meaningless

@@ -1,0 +1,64 @@
+code,event,description
+1,founding,Founding entry
+2,first_entry,First entry in the register
+3,re-registration,Re-registration entry
+4,merger,Merger entry
+5,division,Division entry
+6,deletion,Deletion entry
+7,bankruptcy,Declaration of bankruptcy
+8,dissolution,Dissolution entry
+9,transformation,Transformation entry without a new register card
+10,amendment,Amendment entry (not published)
+12,amendment,Amendment entry
+13,capital_change,Capital change entry
+14,name_change,Business name change entry
+15,amendment,Amendment entry (published)
+16,continuation,Continuation of activity entry
+17,liquidation,Additional liquidation entry
+18,note,Note
+19,deletion,Deletion entry without a keeper of documents
+21,pledge,Commercial pledge registered
+22,pledge,Commercial pledge deleted
+23,pledge,Commercial pledge amended
+24,pledge,Commercial pledge amended (Commercial Code s. 33(7.1))
+25,relocation,Pledge card closed in the former register department
+27,note,Note
+30,restoration,Restored to the register to continue activity
+32,amendment,Amendment entry under Commercial Code s. 525(2)
+33,amendment,Amendment entry under Code of Civil Procedure s. 595-1(1)
+34,transformation,Transformation entry
+35,other,Entry without a description
+36,deletion,Deletion entry under Code of Civil Procedure s. 595-1(1)
+37,relocation,Card opened in the new register department (bankrupt company)
+38,relocation,Card opened in the new register department (company in liquidation)
+40,transformation,"Second, constitutive transformation entry (new register department)"
+41,relocation,Card opened in the register department of the new seat
+42,relocation,Card closed in the former register department
+43,transformation,"First, declaratory transformation entry"
+44,transformation,"Second, constitutive transformation entry"
+45,transformation,Former card of the transformed company closed
+46,merger,"First, declaratory merger entry (company being merged)"
+47,merger,"Second, constitutive merger entry (acquiring company)"
+48,merger,Deletion entry of the company being merged
+49,division,"First, declaratory division entry (acquiring company)"
+50,division,Deletion entry of the company being divided
+51,division,"Second, constitutive division entry (company being divided)"
+52,division,"Third, informative division entry (acquiring company)"
+53,merger,"Second, constitutive cross-border merger entry (new company)"
+54,division,"First, declaratory division entry (new company or other register department)"
+55,merger,"Second, constitutive merger entry (new company or other register department)"
+56,merger,"First, declaratory cross-border merger entry (company being merged)"
+57,merger,"Second, constitutive cross-border merger entry (acquiring company)"
+64,division,"First, declaratory division entry (new company)"
+65,merger,"Second, constitutive merger entry (new company)"
+67,merger,Merger of institutions (acquiring institution)
+75,merger,Merger of institutions (new institution)
+81,deletion,Deletion of a private limited company that never started activity
+122,note,Prohibition note
+533,transformation,Second entry registering a company created by a cross-border transformation
+9994,other,Technical entry without a description
+9995,other,Technical entry without a description
+9996,other,Technical entry without a description
+9997,other,Technical entry without a description
+9998,other,Technical entry without a description
+9999,other,Technical entry without a description

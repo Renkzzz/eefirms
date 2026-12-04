@@ -38,13 +38,15 @@ gh("release", "create", tag, "--title", tag, "--notes-file", notes, "--latest=fa
 # raw source files, without sole proprietors (FIE): no person-level data is published
 source(file.path(PIPE, "lib", "strip_fie.R"))
 raw <- list.files(dir_raw(), "\\.(zip|csv)$", full.names = TRUE)
+raw <- raw[!grepl("\\.json(\\.zip)?$", raw)]   # register JSON files list natural persons: never republished
 if (length(raw)) {
   s <- strip_fie(raw, file.path(tempdir(), "raw-public"))
   rnotes <- file.path(tempdir(), "raw-notes.md")
   writeLines(c(sprintf("Raw source files downloaded on %s (RIK e-Business Register open data, CC BY 4.0; EMTA open data).", SNAP), "",
                "Rows of sole proprietors (FIE) were removed, so no person-level data is published. Changed files are re-saved as .csv.gz:", "",
                sprintf("- %s: %d FIE rows removed", s[fie_rows_removed > 0, file], s[fie_rows_removed > 0, fie_rows_removed]),
-               "", "All other files are unchanged."), rnotes)
+               "", "All other files are unchanged. The register JSON files (general data, register cards, pledges, shareholders,",
+               "persons on and off the register card) are not included: they list natural persons. Download them from RIK."), rnotes)
   gh("release", "create", paste0("raw-", SNAP), "--title", paste0("raw-", SNAP), "--notes-file", rnotes, "--latest=false", s$upload)
 }
 

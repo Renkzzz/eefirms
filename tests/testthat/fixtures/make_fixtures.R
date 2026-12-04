@@ -67,13 +67,46 @@ taxes_2023 <- frame("taxes", list(reg_code = rep(c("10000001", "10000002", "1000
   tax_turnover = c(1:12) * 10000, tax_employees = c(5, 5, 6, 6, 20, 21, 22, 22, 3, 3, 3, NA),
   revised = FALSE, data_date = as.Date("2025-10-10")))
 
+exports_year <- function(y) frame("exports", list(
+  reg_code = c("10000001", "10000001", "10000001", "10000002", "10000002"), year = rep(as.integer(y), 5),
+  country_code = c("EE", "FI", NA, "EE", "US"), country = c("Estonia", "Finland", "Other EU countries", "Estonia", "United States"),
+  eu = c(TRUE, TRUE, TRUE, TRUE, FALSE), revenue = c(300000, 150000, 50000, 1.9e6, 1e5), share = c(0.6, 0.3, 0.1, 0.95, 0.05)))
+activities_2023 <- frame("activities", list(
+  reg_code = c("10000001", "10000001", "10000002"), year = rep(2023L, 3), emtak_code = c("10711", "47241", "41201"),
+  emtak_version = "EMTAK 2008", sector = c("C", "G", "F"),
+  sector_name = c("Manufacturing", "Wholesale and retail trade; repair of motor vehicles", "Construction"),
+  main = c(TRUE, FALSE, TRUE), revenue = c(400000, 150000, 2.2e6), share = c(0.727, 0.273, 1)))
+owners <- frame("owners", list(
+  reg_code = c("10000001", "10000006", "10000006"), owner_code = c("10000002", "12345678", "FI1234567"),
+  owner_name = c("Tallinna Ehitus AS", "Kala Grupp OÜ", "Kala Oy"), owner_country = c("EE", "EE", "FI"),
+  role = "shareholder", share_pct = c(100, 60, 40), share_amount = c(2500, 1500, 1000), share_currency = "EUR",
+  joint = FALSE, start_date = as.Date(c("2012-05-01", "2020-01-10", "2021-03-03")), current = c(TRUE, TRUE, FALSE),
+  first_seen = as.Date("2026-01-05"), last_seen = as.Date(c("2026-01-05", "2026-01-05", "2026-01-05"))))
+events <- frame("events", list(
+  reg_code = c("10000001", "10000001", "10000002", "10000003", "10000003"),
+  date = as.Date(c("2010-03-01", "2018-06-01", "2015-02-02", "2024-11-01", "2025-07-12")),
+  kind = c("entry", "change", "entry", "entry", "archive"), event = c("first_entry", "name", "merger", "bankruptcy", "left_register"),
+  detail = c("First entry in the register", "Õnne Pagar OÜ", "Second, constitutive merger entry (acquiring company)",
+             "Declaration of bankruptcy", "First monthly snapshot without the company (approximate deletion date)")))
+pledges <- frame("pledges", list(
+  reg_code = c("10000002", "10000006"), pledge_id = c("101", "102"), pledge_no = c(1L, 1L), rank = c(1L, 1L),
+  amount = c(500000, 80000), currency = "EUR", start_date = as.Date(c("2019-04-01", "2023-09-09")),
+  pledgee_type = c("legal entity", "natural person"), pledgee_code = c("10060701", NA), pledgee_name = c("Swedbank AS", NA),
+  pledgee_country = c("EE", NA), current = TRUE))
+
 write_version <- function(v, scale, with_taxes) {
   d <- file.path(out, v)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
   save_df(panel_year(2022, scale), file.path(d, "panel_2022.rds"))
   save_df(panel_year(2023, scale), file.path(d, "panel_2023.rds"))
   save_df(firms, file.path(d, "firms.rds"))
-  if (with_taxes) save_df(taxes_2023, file.path(d, "taxes_2023.rds"))
+  if (with_taxes) {   # the latest version also has the tables added in eefirms 1.1.0
+    save_df(taxes_2023, file.path(d, "taxes_2023.rds"))
+    save_df(exports_year(2022), file.path(d, "exports_2022.rds"))
+    save_df(exports_year(2023), file.path(d, "exports_2023.rds"))
+    save_df(activities_2023, file.path(d, "activities_2023.rds"))
+    for (t in c("owners", "events", "pledges")) save_df(get(t), file.path(d, paste0(t, ".rds")))
+  }
   files <- list.files(d, "\\.rds$")
   rows <- vapply(file.path(d, files), function(f) nrow(readRDS(f)), 1L)
   m <- data.frame(table = sub("(_\\d{4})?\\.rds$", "", files), year = suppressWarnings(as.integer(sub("\\D+_?(\\d{4})?\\.rds$", "\\1", files))),

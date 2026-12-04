@@ -1,4 +1,4 @@
 "table","year","file","url","md5","size","rows","data_version","archive_start"
-"firms",,"firms.rds","FIXTURE/firms.rds","85b1a39c1b008f58b13d506883071ca8",711,6,"2025-12-05","2025-04-10"
-"panel",2022,"panel_2022.rds","FIXTURE/panel_2022.rds","9c929a822eb6bdfad1078ce567ac96c2",1253,6,"2025-12-05","2025-04-10"
-"panel",2023,"panel_2023.rds","FIXTURE/panel_2023.rds","7ff3dbee926331cd89b4d948b8fe9a87",1181,5,"2025-12-05","2025-04-10"
+"firms",,"firms.rds","FIXTURE/firms.rds","5db7372acbb535ada8b78af45a7810de",993,6,"2025-12-05","2025-04-10"
+"panel",2022,"panel_2022.rds","FIXTURE/panel_2022.rds","a098860ee987ada8a2e5939778cb1d1e",1384,6,"2025-12-05","2025-04-10"
+"panel",2023,"panel_2023.rds","FIXTURE/panel_2023.rds","d532242e03e5ed7f6b1494d3c99a61bf",1306,5,"2025-12-05","2025-04-10"

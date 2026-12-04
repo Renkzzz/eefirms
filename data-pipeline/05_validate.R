@@ -27,10 +27,16 @@ P <- tb$panel; F <- tb$firms; Tq <- tb$taxes
 vars <- fread(file.path(PIPE, "variables.csv"))
 
 # ---- structure and keys ----
-for (t in c("panel", "firms", "taxes")) { x <- tb[[t]]; if (!is.null(x)) check(identical(names(x), vars[table == t, name]), "%s: columns differ from variables.csv", t) }
+LONG <- c("exports", "activities", "owners", "events", "pledges")
+for (t in c("panel", "firms", "taxes", LONG)) { x <- tb[[t]]; if (!is.null(x)) check(identical(names(x), vars[table == t, name]), "%s: columns differ from variables.csv", t) }
 check(!anyDuplicated(P, by = c("reg_code", "year")), "panel: duplicate (reg_code, year)")
 check(!anyDuplicated(F$reg_code), "firms: duplicate reg_code")
 if (!is.null(Tq)) check(!anyDuplicated(Tq, by = c("reg_code", "year", "quarter")), "taxes: duplicate (reg_code, year, quarter)")
+if (!is.null(tb$exports)) check(!anyDuplicated(tb$exports, by = c("reg_code", "year", "country")), "exports: duplicate (reg_code, year, country)")
+if (!is.null(tb$activities)) check(!anyDuplicated(tb$activities, by = c("reg_code", "year", "emtak_code", "emtak_version")), "activities: duplicate keys")
+if (!is.null(tb$pledges)) check(tb$pledges[pledgee_type %in% "natural person", all(is.na(pledgee_name) & is.na(pledgee_code))], "pledges: a natural person is named")
+for (t in LONG) if (!is.null(tb[[t]])) check(all(grepl("^\\d{8}$", tb[[t]]$reg_code)), "%s: reg_code not 8 digits", t)
+for (t in c("exports", "activities")) if (!is.null(tb[[t]])) check(all(tb[[t]][, paste(reg_code, year)] %chin% P[, paste(reg_code, year)]), "%s: rows without a panel row", t)
 check(all(P$reg_code %in% F$reg_code), "panel: firms missing from firms table")
 
 # ---- plausibility ----
@@ -45,12 +51,19 @@ if (!is.null(Tq)) {
   check(all(Tq$year >= 2017L & Tq$year <= yr), "taxes: years outside range")
   check(all(Tq$tax_employees >= 0, na.rm = TRUE), "taxes: negative employees")
 }
+for (j in c("export_eu_share", "export_non_eu_share")) check(all(P[[j]] >= 0 & P[[j]] <= 1, na.rm = TRUE), "panel: %s outside 0-1", j)
+check(P[, all(export_eu_share + export_non_eu_share <= export_share + 1e-6, na.rm = TRUE)], "panel: EU + non-EU export shares exceed export_share")
+for (j in c("owner_entity_share", "owner_foreign_share", "owner_public_share", "largest_owner_share"))
+  check(all(F[[j]] >= 0 & F[[j]] <= 100, na.rm = TRUE), "firms: %s outside 0-100", j)
 
 # ---- statistics, compared with the previous release ----
 stats <- rbind(
   P[, .(table = "panel", rows = .N), by = .(year)],
   data.table(table = "firms", year = NA_integer_, rows = nrow(F)),
-  if (!is.null(Tq)) Tq[, .(table = "taxes", rows = .N), by = .(year)], fill = TRUE)
+  if (!is.null(Tq)) Tq[, .(table = "taxes", rows = .N), by = .(year)],
+  rbindlist(lapply(c("exports", "activities"), function(t) if (!is.null(tb[[t]])) tb[[t]][, .(table = t, rows = .N), by = .(year)])),
+  rbindlist(lapply(c("owners", "events", "pledges"), function(t) if (!is.null(tb[[t]])) data.table(table = t, year = NA_integer_, rows = nrow(tb[[t]])))),
+  fill = TRUE)
 nas <- data.table(table = "panel", column = names(P), na_share = vapply(P, function(v) mean(is.na(v)), 0))
 prev <- latest_dir("release")
 if (!is.na(prev)) {
@@ -88,12 +101,15 @@ unlink(c(out, tmp), recursive = TRUE); dir.create(tmp, recursive = TRUE)
 # turns factors back into character columns.
 save_df <- function(x, f) {
   x <- as.data.frame(x)
-  for (j in names(x)) if (is.character(x[[j]]) && !j %in% c("reg_code", "name", "report_id")) x[[j]] <- factor(x[[j]])
+  for (j in names(x)) if (is.character(x[[j]]) && !j %in% c("reg_code", "name", "report_id") &&
+                          length(unique(x[[j]])) < 0.5 * nrow(x)) x[[j]] <- factor(x[[j]])
   saveRDS(x, f, compress = TRUE)
 }
 for (y in sort(unique(P$year))) save_df(P[year == y], file.path(tmp, sprintf("panel_%d.rds", y)))
 save_df(F, file.path(tmp, "firms.rds"))
 if (!is.null(Tq)) for (y in sort(unique(Tq$year))) save_df(Tq[year == y], file.path(tmp, sprintf("taxes_%d.rds", y)))
+for (t in c("exports", "activities")) if (!is.null(tb[[t]])) for (y in sort(unique(tb[[t]]$year))) save_df(tb[[t]][year == y], file.path(tmp, sprintf("%s_%d.rds", t, y)))
+for (t in c("owners", "events", "pledges")) if (!is.null(tb[[t]])) save_df(tb[[t]], file.path(tmp, paste0(t, ".rds")))
 fwrite(vars, file.path(tmp, "variables.csv"))
 fwrite(rbind(stats, nas, fill = TRUE), file.path(tmp, "stats.csv"))
 fwrite(spot, file.path(tmp, "spotcheck.csv"))

@@ -179,3 +179,50 @@ Page: `https://www.emta.ee/ariklient/amet-uudised-ja-kontakt/uudised-pressiinfo-
 - **Memory** (peak working set of the whole R process): default panel 1.6-1.8 GB; one year 346 MB.
 - **Offline:** with a cache, the package uses the saved data and says so. With no cache and no internet, it gives a plain error that says to check the connection.
 - **r-universe:** for about 20 minutes after a new universe first appears, its CDN answers "no packages found". Windows binaries are built for R release, oldrel and devel. R 4.4 installs the source package, which needs no compilation.
+
+## Register JSON files (eefirms 1.1.0, 2026-12-04)
+
+Source: the same RIK page, files `ettevotja_rekvisiidid__<name>.json.zip`, updated daily. Each is one
+pretty-printed JSON array of firm objects (`ariregistri_kood`, `nimi`, then lists). `lib/json_stream.R`
+cuts the objects out line by line (every object starts with `    {` and ends with `    }` or `    },`)
+and parses them in batches of 5,000, so the 4.6 GB `yldandmed` never has to fit in memory.
+
+| File | Zip | Unzipped | Streaming time | Used for |
+|---|---|---|---|---|
+| yldandmed (general data) | 231 MB | 4.6 GB | 7.4 min | capital, fiscal year, website (WWW only), declared activity, status history, names, addresses, legal forms, successions, state changes, activity periods |
+| registrikaardid (register cards) | 23 MB | 0.6 GB | 1.1 min | 2.17 million dated register entries, 60 entry types (`ref/register_entry_types.csv`) |
+| kommertspandid (commercial pledges) | 1 MB | 22 MB | seconds | pledges (all currently valid; pledgees 99.6 % legal entities) |
+| osanikud (shareholders) | 34 MB | | ~1 min | OÜ shareholders; counted, legal entities named |
+| kaardile_kantud_isikud (persons on the card) | 46 MB | | ~1 min | board members, procurators, partners of TÜ/UÜ; counted only |
+| kandevalised_isikud (persons off the card) | 38 MB | | ~1 min | supervisory board; sole shareholders of ASs; counted, legal entities named |
+| maarused (registrar rulings) | 75 MB | 1.8 GB | 2.0 min | **not used**: 2.9 million rulings, 67 % are "K1 Kanne" (the ruling behind an entry that registrikaardid already has) |
+| kasusaajad (beneficial owners) | 28 MB | | | **not used**: persons only, and no longer published since 10.07.2026 |
+
+Findings:
+- All JSON files include sole proprietors (FIE: 24,406 of 400,000 entities in yldandmed); 03b drops them
+  everywhere, also as owners or pledgees. No deleted firms are in yldandmed (`kustutamise_kpv` is never set).
+- Person fields present in the files (names, birth dates, ID hashes, addresses, e-mails) are never read
+  into outputs: 03b blanks names and codes of every row with `isiku_tyyp != "J"` right after parsing.
+- Contact data (`sidevahendid`): EMAIL, MOB, TEL, FAX, WWW, MUU. Only WWW is read (e-mails and phones
+  can be personal).
+- Shareholder rows (`osanikud`) have `osaluse_protsent` (string, e.g. "75.04"), `osaluse_omandiliik`
+  (L = sole, Y = joint) and `grupp` (joint owners share a group). No `lopp_kpv` is ever set: the files
+  hold the current state, so the archive (first_seen/last_seen) records ownership changes.
+- Shares held through the Nasdaq CSD show the account type before the name ("Omanikukonto: X AS");
+  the prefix is removed. AS shareholders are listed only for single-shareholder ASs ("Aktsionär").
+- Countries are given as Estonian names (`valis_kood_riik_tekstina`, `aadress_riik_tekstina`) and ISO
+  alpha-3 codes with typos (`LAT`); eefirms maps the Estonian names with `ref/countries_et.csv`.
+- Registry codes starting with 7 belong to state and local-government bodies (`owner_public_share`).
+
+## Annual-report extras (eefirms 1.1.0)
+
+- General data: `auditi töövõtu liik` (audit, review, internal auditor), `audiitori otsuse tüüp`
+  (Märkuseta 49k, Märkusega 6.4k, Vastupidine 184, Avaldamisest loobumine 542, "see document" 4.2k),
+  three modification flags and `Audiitorettevõtja (AEV)` = registry code of the audit firm. Blank
+  cells are a single space, not empty.
+- Key indicators: only 26 non-consolidated elements exist in the open data. Added in 1.1.0:
+  `IssuedCapital` (219k reports in 2024), `IssuedCapital2` (1.9k) and `TotalRevenue` (non-profits'
+  total income, 34k). Not used: `LiabilitiesAndNetAssets` (= assets) and `ServiceFeeIncome` (69 banks).
+- Revenue by country: 236 distinct Estonian country names (some quoted, e.g. `'Poola'`), plus the
+  rows "Müük Euroopa Liidu riikidele, muud" and "Müük välja(poole|spool) Euroopa Liidu riike, muud".
+  `ref/make_country_ref.R` maps them (CLDR Estonian names from countrycode + manual fixes).

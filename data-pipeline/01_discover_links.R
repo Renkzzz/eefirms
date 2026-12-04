@@ -17,7 +17,15 @@ rik_kinds <- c(general = "/1\\.aruannete_yldandmed_kuni_\\d{8}[^/]*\\.zip$",
                emtak = "/2\\.EMTAK_myygitulu_kuni_\\d{8}[^/]*\\.zip$",
                geo = "/3\\.myygitulu_geograafiline_kuni_\\d{8}[^/]*\\.zip$",
                elements = "/4\\.\\d{4}_aruannete_elemendid_kuni_\\d{8}[^/]*\\.zip$",
-               basic = "/ettevotja_rekvisiidid__lihtandmed\\.csv\\.zip$")
+               basic = "/ettevotja_rekvisiidid__lihtandmed\\.csv\\.zip$",
+               # register JSON files (03b_register.R). owners/board/offcard contain natural persons: they are
+               # only aggregated in 03b, never stored in clean files and never published (not even as raw files).
+               reg_general = "/ettevotja_rekvisiidid__yldandmed\\.json\\.zip$",
+               reg_cards = "/ettevotja_rekvisiidid__registrikaardid\\.json\\.zip$",
+               reg_pledges = "/ettevotja_rekvisiidid__kommertspandid\\.json\\.zip$",
+               reg_owners = "/ettevotja_rekvisiidid__osanikud\\.json\\.zip$",
+               reg_board = "/ettevotja_rekvisiidid__kaardile_kantud_isikud\\.json\\.zip$",
+               reg_offcard = "/ettevotja_rekvisiidid__kandevalised_isikud\\.json\\.zip$")
 L <- rbindlist(lapply(names(rik_kinds), function(k) {
   u <- grep(rik_kinds[[k]], rik, value = TRUE)
   if (length(u)) data.table(source = "RIK", kind = k, url = ifelse(grepl("^https?://", u), u, paste0(RIK_BASE, u)))
@@ -34,7 +42,8 @@ L[, file := basename(url)]
 
 # Expected: one of each, and element files for every year from FIRST_YEAR to (snapshot year - 2).
 # (The file for the previous year appears during the year, so it is not required in January.)
-need <- c("general", "emtak", "geo", "basic", "emta_current", "emta_prior")
+need <- c("general", "emtak", "geo", "basic", "emta_current", "emta_prior",
+          "reg_general", "reg_cards", "reg_pledges", "reg_owners", "reg_board", "reg_offcard")
 miss <- setdiff(need, L$kind)
 yrs <- as.integer(sub("^4\\.(\\d{4}).*", "\\1", L[kind == "elements", file]))
 miss_y <- setdiff(FIRST_YEAR:(as.integer(substr(SNAP, 1, 4)) - 2L), yrs)
