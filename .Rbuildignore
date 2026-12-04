@@ -1,0 +1,8 @@
+^CLAUDE\.md$
+^data-pipeline$
+^_work$
+^\.github$
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^\.gitattributes$

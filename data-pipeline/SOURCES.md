@@ -1,0 +1,166 @@
+# Data sources: Phase 0 findings
+
+Explored on 2026-12-03. The scripts are in `data-pipeline/phase0/`: `explore_rik.R`, `explore_snapshots.R` and `explore_emta_extra.R`. They read Renee's local snapshots (listed under "Backfill material" below).
+
+## Summary answers
+
+| Question | Answer |
+|---|---|
+| Do direct links work without accepting the licence interactively? | **Yes.** Plain HTTP GET on `/sites/default/files/...` returns the zip (200, `application/zip`). The page says "Avaandmete allalaadimise eelduseks on nõustumine litsentsitingimustega", but there is no technical gate. EMTA Nextcloud `/s/<token>/download/<file>` links also work directly. |
+| Key-indicator files: long or wide? Element names? | **Long**: `report_id; tabel; elemendi_label; elemendi_nimetus; vaartus`. There are 47 distinct `elemendi_nimetus` values, the same set every year 2019–2025 (list below). |
+| Do the annual-report files contain deleted firms? | **Yes, and they keep them.** The general data have `staatus = "Kustutatud"` on 131,855 reports from 45,591 firms that are not in today's basic data. Between the 31.08.2025 and 31.10.2026 files, **no firm-year and no firm disappeared** (0 of 1.40 M). |
+| How are repeat reports represented? | **They replace the original in place.** There is always exactly one row per `registrikood × aruandeaasta`. A corrected report gets a new `report_id`, and the old id vanishes: 1,557 firm-years changed id between the two snapshots, and every one of them is still present. `taidetud_aruanne_report_id` (1,924 rows) is a different thing: for "vt PDF" reports it points to the filled-in data report, and EMTAK and elements hang under that id (`join_id = coalesce(taidetud, report_id)`, as in Renee's `02_d0_ariregister.R`). |
+| EMTA layout, encoding, FIE flag? | UTF-8 without BOM, comma separator, quoted header. **Wide**: one row per taxpayer × year, with 4 quarter columns for each of 4 measures. FIEs are flagged with `Liik == "FIE"`. Some FIE codes are concatenated, e.g. `"10018768; 12110188"`, and every duplicate key belongs to an FIE. Non-residents: `Liik == "Mitteresident"`, codes `A000…` or 8 digits. |
+| Which EMTAK version does each record use? | Reports for 2019–2023 use **EMTAK 2008** (0.1–1.6 % are EMTAK 2025). Reports for 2024–2025 use **EMTAK 2025** (678 of the 2024 reports are EMTAK 2008). The version is given per row in `emtak_version`. EMTA `Tegevusala` is an upper-case **section name** in EMTAK 2008 wording and has no code. |
+| Normal monthly deletion rate? | **About 450–670 non-FIE entities per 30 days** disappear from the basic data (≈0.15 % of 358k). Measured across 5 snapshot pairs between 2025-04 and 2026-12. 3× ≈ **2,000 per 30 days** is the proposed safety-valve threshold, scaled by days between snapshots. Restorations happen: 4–20 per snapshot pair. |
+
+## Consequence for the survivorship design (needs Renee's decision)
+
+CLAUDE.md §3 and README assume that a deleted firm disappears **together with its past years**. For RIK annual reports the data say otherwise: the reports stay, with `staatus = "Kustutatud"`. Only these disappear:
+- the firm's **basic data** (name, legal form in full, founding date, address and county), because `lihtandmed` lists only R/L/N entities;
+- possibly **EMTA rows**: 21 codes from the July 2026 file were gone in October. Yet 16,634 legal-entity codes in the EMTA files belong to firms that RIK already marks `Kustutatud`, so EMTA's exclusion is slow or partial.
+
+So the panel can contain deleted firms from as far back as 2019, even before `archive_start`. The archive is still needed for four things: names, county and founding date of deleted firms; `deleted_date`; revised tax rows; and protection if RIK ever changes this practice. For firms deleted before the first snapshot (2025-04-10), `in_register = FALSE` is known from the report status, but `deleted_date` and `exit_year` are unknown, and so are `name` and `county` unless an older snapshot has them.
+
+## RIK e-Business Register
+
+Page: `https://avaandmed.ariregister.rik.ee/et/avaandmete-allalaadimine`. Links are relative (`/sites/default/files/...`), and person-level files sit under `/sites/default/files/avaandmed/`. **There is no Parquet link on the page** (CLAUDE.md says there is), so use the CSV.
+
+Refresh timing seen on 2026-12-03:
+- Annual-report zips: `Last-Modified: 2026-11-09`. The inner CSVs are dated 2026-11-02, with cut-off `kuni_31102026`. So the files appear around the 2nd–9th of each month, with the previous month-end as the cut-off.
+- `lihtandmed`: refreshed daily (inner file 05:01 today).
+- The monthly run on the 12th suits both RIK and EMTA.
+
+| File | Zip / CSV | Rows | Notes |
+|---|---|---|---|
+| `1.aruannete_yldandmed_kuni_<DDMMYYYY>_<n>.zip` | 20.8 / 257 MB | 1,687,349 reports | `;`, UTF-8 without BOM, all fields quoted. Columns: `report_id; taidetud_aruanne_report_id; registrikood; õiguslik vorm; staatus; aruandeaasta; kas konsolideeritud?; period_start; period_end; esitatud_kpv; kas auditeeritud?; valitud aruanne kategooria; minimaalne kategooria andmete alusel; auditi töövõtu liik; audiitori otsuse tüüp; modifikatsioon …(3); Audiitorettevõtja (AEV)`. Dates are `dd.mm.yyyy`. The zip suffix `_0` / `_1` varies. |
+| `2.EMTAK_myygitulu_kuni_….zip` | 12.1 / 67 MB | 1,556,261 | `report_id; emtak; Jaotatud müügitulu; põhitegevusala (jah/ei); emtak_version`. `emtak` is read as an integer and loses its leading zeros (`6820`), so read it as character. |
+| `3.myygitulu_geograafiline_kuni_….zip` | 4.3 / 18 MB | 661,945 rows, 301,565 reports | `report_id; Riigi nimetus; Müügitulu geograafiliste piirkondade lõikes`. Country names are Estonian, plus the residual rows "Müük Euroopa Liidu riikidele, muud" and "Müük väljaspool Euroopa Liidu riike, muud". |
+| `4.<YEAR>_aruannete_elemendid_kuni_….zip` (2019–2025) | 18.6–23.7 / 254–320 MB each | 3.07–3.89 M rows, 211–258k reports | Long format. `vaartus` is like `"946.0"`. |
+| `ettevotja_rekvisiidid__lihtandmed.csv.zip` | 18.7 / 98 MB | 382,250 | `;`, **UTF-8 with BOM**, unquoted. Includes 24,408 FIEs (exclude them). Status `R` 372,660, `L` 8,917, `N` 673; no deleted entities. County is the last part of `asukoha_ehak_tekstina`. |
+
+**Year definition:** `aruandeaasta` equals `year(period_end)` in 97.7 % of reports. Where they differ, the financial year ends in a later calendar year than `aruandeaasta`: e.g. 01.04.2019–31.03.2020 is `aruandeaasta = 2019`. 25,359 firms have a non-calendar financial year. CLAUDE.md defines `year` as the year the financial year ends, so use `year(period_end)` and check for duplicates (two periods ending in the same calendar year, e.g. a short first year). The `months` distribution: 12 months for 1.55 M reports; 4–18 months for the rest (first and last years).
+
+**Submission lag:** the median is 180 days after the period end; 90 % within 357 days; 99 % within 913 days. So the latest year is always incomplete (2025: 250k reports versus 259k for 2024).
+
+**Header drift between snapshots:** the 2025 files had `aruandeaast` and `täidetud_aruuanne_report_id` (with a typo), and lacked the AEV column. Keep the regex column matching.
+
+**Legal forms (report file, abbreviations):** OÜ 1.40 M, MTÜ 138k, KÜ 109k, AS 13.7k, UÜ 10.7k, TÜH 10.3k, SA 5.0k, TÜ 1.8k, FIL 1.4k, AMETÜ 1.0k, MPÜ 405, ERAK 77, SE 72, EMÜ 52, SCE 5. Business companies by default = OÜ, AS, TÜ, UÜ, TÜH (tulundusühistu), SE (and probably SCE and FIL; to be decided).
+
+**Element names (47)**, with the number of reports using each in the 2025 file:
+- Assets 247.6k
+- CurrentAssets 246.1k
+- AverageNumberOfEmployeesInFullTimeEquivalentUnits 245.0k
+- LaborExpense 233.1k
+- CashAndCashEquivalents 232.4k
+- Equity 214.2k
+- TotalAnnualPeriodProfitLoss 212.9k
+- IssuedCapital 211.9k
+- TotalProfitLossBeforeTax 210.2k
+- TotalProfitLoss (Ärikasum = operating profit) 209.7k
+- CurrentLiabilities 207.9k
+- RetainedEarningsLoss 199.5k
+- Revenue 198.5k
+- NonCurrentAssets 157.2k
+- EmployeeExpense (Tööjõukulud, other scheme) 128.5k
+- DepreciationAndImpairmentLossReversal 113.0k
+- NonCurrentLiabilities 94.1k
+- non-profit scheme: LiabilitiesAndNetAssets, NetSurplusDeficitForPeriod, SurplusDeficitFromOperatingActivities, NetAssets, TotalRevenue (≈33k each)
+- BusinessIncome 12.9k
+- *empty name* 3.4k (PDF table, Estonian label only)
+- DepreciationAndImpairmentLossReversalNeg 2.4k
+- IssuedCapital2 (AS share capital) 1.8k
+- 20 `…Consolidated` variants (≈660)
+- ServiceFeeIncome 51
+
+**Element oddities:**
+- There is **no total-liabilities element** for companies, so `leverage` needs the (assets − equity)/assets fallback, or current + non-current. NonCurrentLiabilities is missing for 55 % of reports, and missing probably means 0 in micro schemes; to be checked.
+- Labour costs come under two names (LaborExpense or EmployeeExpense) depending on the scheme. Both are negative in the income statement, so use `abs()`. Depreciation comes in two sign conventions (`…Reversal` and `…Neg`).
+- 203,672 report × element pairs appear in more than one table (e.g. balance sheet plus profit allocation). Use the table priority from `02_d0_ariregister.R`.
+- PDF-only reports (`tabel == "PDF"`, ≈3.4k) have only revenue, assets and employees, with an empty element name. Map them from the Estonian label.
+- About 200 reports per year in the element files have no row in the general data.
+
+## EMTA (Tax and Customs Board): tasutud maksud, käive ja töötajate arv
+
+Page: `https://www.emta.ee/ariklient/amet-uudised-ja-kontakt/uudised-pressiinfo-statistika/statistika-ja-avaandmed`. Find the links on the page with the file names `tasutud_maksud_kaesolev_aasta.csv` and `tasutud_maksud_varasemad_aastad.csv`. Their tokens differ from the `.xlsx` twins. Use `ncfailid.emta.ee/s/<token>/download/<file>`.
+
+| File | Size | Rows | Years |
+|---|---|---|---|
+| `tasutud_maksud_kaesolev_aasta.csv` | 65 MB | 469,591 | 2025, 2026 |
+| `tasutud_maksud_varasemad_aastad.csv` | 91 MB | 642,315 | 2022–2024 |
+
+**Columns:**
+- `Andmete seis; Registrikood; Nimi; Liik; Maakond; Tegevusala; Aasta`
+- then `Riiklikud maksud I–IV kv; Tööjõumaksud I–IV kv; Käive I–IV kv; Töötajate arv I–IV kv`
+
+**Data date:** `Andmete seis` (e.g. `10.10.2026`) is the same in both files. The "earlier years" file is also re-issued every quarter.
+
+**Liik (current file):**
+
+| Liik | Rows |
+|---|---|
+| Äriühing | 347k |
+| Mitteresident | 82k |
+| Mittetulundusühing | 29k |
+| FIE | 7.1k |
+| Valitsus- ja riigiasutus | 3.4k |
+| Sihtasutus | 1.0k |
+| Eestis asuv rahvusvaheline organisatsioon | 4 |
+
+**English version:** there is also an English version (Type `Company`, `Self-employed person`, …). Use the Estonian one.
+
+**Quirks:**
+- **Blank ≠ 0.** Employee counts are never 0 (min 1); blank means none or not reported. Taxes: about 33 % blank, 7 % zero.
+- **Negative values appear only in turnover** (Käive, ≈2.8k cells, from VAT credit). Taxes are never negative, which fits "refunds larger than taxes paid are shown as 0".
+- Key `(Registrikood, Aasta)` is unique **except for FIEs**: there are 11 duplicate keys, all FIE, and they are excluded anyway.
+- `Maakond` is written like `"Harju ( Tallinn )"`; blank in 22 % of rows. `Tegevusala` is blank in 15 %.
+- **Revisions are common.** Between the 10.07.2026 and 10.10.2026 files, 51,209 taxpayers had at least one changed 2025 cell, mostly state taxes in Q2 and Q4. So `revised = TRUE` will be frequent; keep the latest value.
+- Deleted entities: 21 codes from July were gone in October. But 16,634 legal-entity codes in the EMTA files are firms RIK marks `Kustutatud`, so the exclusion is not immediate.
+- Older firm-level quarterly files (2017–2021) are **not** on the current page. The `ettevotluse_statistika_*` files there are aggregates. To be searched later (Wayback Machine, avaandmed.eesti.ee).
+
+## Phase 1 findings and pipeline rules
+
+- **PDF-only reports.** Large groups (Tallink, Eesti Energia, Swedbank, Bolt) often have the revenue, assets or employees figures only in the `PDF` table. There `elemendi_nimetus` is an **empty string** (not NA), so it must be matched on `""`. The pipeline maps the three non-consolidated labels (`Müügitulu`, `Varad`, `Töötajate keskmine arv taandatuna täistööajale`). These rows only fill values that the structured tables lack (table priority 4). `... Konsolideeritud` labels are ignored.
+- **EMTAK codes have 4 or 5 digits** (`6820`, `4652` and `68201` are all genuine). Never pad them with zeros.
+- **About a quarter of reports have no EMTAK row**, mostly firms without revenue: 334k of 1.40M OÜ reports. The sector order is:
+  1. the report's own code (EMTAK 2008 by division; EMTAK 2025 through the Eurostat NACE 2.1 → 2 table in `ref/`);
+  2. the same firm's section from its nearest other year;
+  3. the section in the EMTA tax data (EMTAK 2008 section names).
+  
+  This gives 88–93 % coverage of business firm-years.
+- Out of 651 NACE Rev. 2.1 classes, 28 map to more than one Rev. 2 section. For these, the firm's own latest EMTAK 2008 section is used if it is a candidate; otherwise the first candidate. Classes without a Rev. 2 counterpart give no sector.
+- **`export_share`** is set to NA outside 0–1 (negative correction rows in the revenue-by-country annex). **`leverage`** is NA when assets − equity < 0.
+- The **2026 panel year** has about 3.5k rows: financial years that started in 2025 and end in 2026.
+- **Deletion dates are interval-censored.** `deleted_date` is the first snapshot in which the firm was missing. In the backfill the snapshot gaps are 5 and 12 months, so `exit_year` 2025/2026 is approximate for firms that closed between 2025-09-15 and 2026-09-05. From the first monthly run on, the error is ±1 month.
+- The safety-valve limit on deletions is max(600, 60 × days since the previous basic-data snapshot). Observed values: 2,349 deletions over 158 days, 7,750 over 355 days, then 150–202 per 9–10 days.
+- **Spot check against ariregister.rik.ee (2026-12-04):**
+  - Telia Eesti AS: revenue and profit match exactly for every year 2019–2025.
+  - Eesti Energia AS: revenue matches for every year, including the PDF-only 2025 report (342,713,275). Profit matches except in 2020: the website shows −18.1 M, while the open-data element `TotalAnnualPeriodProfitLoss` is −18.0 M.
+- **Revisions:** at 10.10.2026, EMTA changed 153,389 firm-quarters published at 10.07.2026. They are flagged `revised = TRUE`.
+
+## Backfill material (Renee's local snapshots)
+
+| Snapshot (cut-off) | Location | Contents |
+|---|---|---|
+| 2025-04-10 | `~/Downloads/ettevotja_rekvisiidid__lihtandmed.csv/` | basic data only (350,580 rows) |
+| 31.08.2025 (downloaded 2025-09-15) | `~/Documents/Äriregistri andmed/data/raw` | full RIK set 2019–2024 + basic data; also person-level files (do not use) |
+| 31.08.2026 (downloaded 2026-09-05) | `~/eesti-macro-forecast/logs/ar_probe` | general data, elements 2024–2025, EMTAK, geo, basic data; EMTA current + prior (English, 10.07.2026) |
+| (basic data 2026-11-14) | `~/Desktop/Cowork OS/…/raw_open_data_2026` | full RIK set (cut-off 31.10.2026) + basic data |
+| 31.10.2026 (downloaded 2026-11-24) | `~/Downloads/roosiorg_konkurendid/roosiorg_konkurendid/raw` | full RIK set 2019–2025 + basic data |
+| 2026-12-03 | downloaded in Phase 0 | basic data, EMTA (10.10.2026) |
+
+`archive_start` would be **2025-04-10** (the oldest basic-data snapshot).
+
+## Phase 2 findings: release file format and loading speed
+
+- Release `.rds` files are plain data.frames; text columns with few distinct values are stored as
+  factors and compressed with gzip (`saveRDS(compress = TRUE)`), not xz: xz took 4.0 s to read one
+  panel year, gzip + factors 1.4 s. The package turns factors back into character columns.
+- `report_id` is not in the student panel. Its 1.7 million unique strings doubled loading time; it
+  stays in the master tables and in `spotcheck.csv`.
+- After download and md5 check the package saves each file uncompressed in the cache (about 650 MB
+  per data version, two versions kept). A marker `<file>.md5` holds the manifest md5 and the
+  unpacked size, so later sessions verify files without re-hashing.
+- Measured on a Windows laptop (release 2026-12-03, 170 MB download): first `ee_panel()` 9 s plus
+  download time; later calls in a new R session about 4 s; one year 0.3 s and 104 MB of memory;
+  default panel 1.43 million rows, 522 MB of memory.

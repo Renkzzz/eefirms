@@ -1,0 +1,75 @@
+table,name,type,unit,label,source,source_field,notes
+panel,reg_code,character,,Registry code (company ID),RIK,registrikood,8-digit string
+panel,year,integer,,Financial year,RIK,period_end,Calendar year in which the financial year ends
+panel,name,character,,Company name,RIK,nimi,Latest known name; for companies closed before the archive start it comes from tax data or is empty
+panel,legal_form,character,,Legal form,RIK,õiguslik vorm,"Estonian abbreviation, e.g. OÜ, AS, MTÜ, KÜ"
+panel,business,logical,,Business company,derived,legal_form,"TRUE for OÜ, AS, TÜ, UÜ, TÜH, SE, SCE and FIL"
+panel,county,character,,County,RIK,asukoha_ehak_tekstina,"County of the registered address, e.g. Harju"
+panel,sector,character,,Industry letter (NACE Rev. 2 section),RIK,emtak,"Main activity (largest revenue share) mapped to NACE Rev. 2 / EMTAK 2008 sections A-U, also for EMTAK 2025 codes"
+panel,sector_name,character,,Industry name,derived,sector,English NACE Rev. 2 section name
+panel,emtak_code,character,,Main activity code as reported,RIK,emtak,Raw EMTAK code; version in emtak_version
+panel,emtak_version,character,,EMTAK version of emtak_code,RIK,emtak_version,EMTAK 2008 or EMTAK 2025
+panel,founded,Date,,Date of first registration,RIK,ettevotja_esmakande_kpv,
+panel,firm_age,integer,years,Years since registration,derived,"year, founded",year minus the year of founded
+panel,in_register,logical,,Company is still in the register,eefirms archive,,FALSE = the company has closed (deleted from the register)
+panel,status,character,,Register status,RIK + eefirms archive,ettevotja_staatus,"registered, in liquidation, bankrupt or deleted"
+panel,deleted_date,Date,,Date the company left the register,eefirms archive,,First monthly snapshot in which the company was missing (approximate); empty if closed before the archive start
+panel,exit_year,integer,,Year the company closed,eefirms archive,deleted_date,Year of deleted_date; empty if the company is alive or closed before the archive start
+panel,revenue,numeric,EUR,Sales revenue,RIK annual report,Revenue / BusinessIncome,Companies: sales revenue; non-profits: income from business
+panel,assets,numeric,EUR,Total assets,RIK annual report,Assets,
+panel,current_assets,numeric,EUR,Current assets,RIK annual report,CurrentAssets,
+panel,noncurrent_assets,numeric,EUR,Non-current assets,RIK annual report,NonCurrentAssets,
+panel,cash,numeric,EUR,Cash and cash equivalents,RIK annual report,CashAndCashEquivalents,
+panel,equity,numeric,EUR,Equity,RIK annual report,Equity / NetAssets,Non-profits: net assets
+panel,retained_earnings,numeric,EUR,Retained earnings of previous periods,RIK annual report,RetainedEarningsLoss,
+panel,current_liabilities,numeric,EUR,Current liabilities,RIK annual report,CurrentLiabilities,
+panel,noncurrent_liabilities,numeric,EUR,Non-current liabilities,RIK annual report,NonCurrentLiabilities,Often not reported by small firms (empty)
+panel,labour_costs,numeric,EUR,Labour costs,RIK annual report,LaborExpense / EmployeeExpense,Positive number
+panel,depreciation,numeric,EUR,Depreciation and impairment,RIK annual report,DepreciationAndImpairmentLossReversal(Neg),Positive number
+panel,operating_profit,numeric,EUR,Operating profit,RIK annual report,TotalProfitLoss / SurplusDeficitFromOperatingActivities,
+panel,profit_before_tax,numeric,EUR,Profit before tax,RIK annual report,TotalProfitLossBeforeTax,
+panel,net_profit,numeric,EUR,Profit for the year,RIK annual report,TotalAnnualPeriodProfitLoss / NetSurplusDeficitForPeriod,
+panel,employees,numeric,FTE,Average number of employees (full-time equivalent),RIK annual report,AverageNumberOfEmployeesInFullTimeEquivalentUnits,
+panel,size_class,character,,Size class chosen in the report,RIK,valitud aruanne kategooria,"micro, small, medium or large"
+panel,audited,logical,,The report was audited,RIK,auditi töövõtu liik,"TRUE = audit; FALSE = review or no audit; empty if unknown"
+panel,months,integer,months,Length of the financial year,RIK,"period_start, period_end",Often not 12 in a company's first or last year
+panel,export_share,numeric,share,Share of revenue from outside Estonia,RIK,Müügitulu geograafiliste piirkondade lõikes,Only for companies that filled in the revenue-by-country annex
+panel,tax_total,numeric,EUR,State taxes paid in the calendar year,EMTA,Riiklikud maksud,Sum of quarters; from 2022
+panel,tax_labour,numeric,EUR,Labour taxes paid in the calendar year,EMTA,Tööjõumaksud,Sum of quarters; from 2022
+panel,tax_turnover,numeric,EUR,Turnover declared for VAT in the calendar year,EMTA,Käive,Sum of quarters; from 2022; measured differently from revenue
+panel,tax_employees,numeric,persons,Employees registered at quarter ends (mean),EMTA,Töötajate arv,Mean of the quarter-end counts; from 2022; measured differently from employees
+panel,log_assets,numeric,,Natural log of assets,derived,assets,Empty if assets <= 0
+panel,log_revenue,numeric,,Natural log of revenue,derived,revenue,Empty if revenue <= 0
+panel,roa,numeric,ratio,Return on assets = net_profit / assets,derived,,Empty if assets <= 0
+panel,roe,numeric,ratio,Return on equity = net_profit / equity,derived,,Empty if equity <= 0
+panel,leverage,numeric,ratio,Debt ratio = liabilities / assets,derived,,"Liabilities = current + non-current liabilities, or assets - equity when either is missing; empty if assets <= 0"
+panel,current_ratio,numeric,ratio,Current ratio = current_assets / current_liabilities,derived,,Empty if current_liabilities <= 0
+panel,profit_margin,numeric,ratio,Profit margin = net_profit / revenue,derived,,Empty if revenue <= 0
+panel,ebitda,numeric,EUR,EBITDA = operating_profit + depreciation,derived,,
+panel,labour_productivity,numeric,EUR per FTE,Revenue per employee = revenue / employees,derived,,Empty if employees <= 0
+panel,revenue_growth,numeric,ratio,Revenue growth = revenue / previous-year revenue - 1,derived,,Only for consecutive years; empty if previous revenue <= 0
+firms,reg_code,character,,Registry code (company ID),RIK,ariregistri_kood,
+firms,name,character,,Company name,RIK,nimi,Latest known name
+firms,legal_form,character,,Legal form,RIK,ettevotja_oiguslik_vorm,Estonian abbreviation
+firms,business,logical,,Business company,derived,legal_form,"TRUE for OÜ, AS, TÜ, UÜ, TÜH, SE, SCE and FIL"
+firms,county,character,,County,RIK,asukoha_ehak_tekstina,
+firms,founded,Date,,Date of first registration,RIK,ettevotja_esmakande_kpv,
+firms,sector,character,,Industry letter of the latest annual report,RIK,emtak,
+firms,sector_name,character,,Industry name,derived,sector,
+firms,in_register,logical,,Company is still in the register,eefirms archive,,
+firms,status,character,,Register status,RIK + eefirms archive,ettevotja_staatus,"registered, in liquidation, bankrupt or deleted"
+firms,deleted_date,Date,,Date the company left the register,eefirms archive,,Approximate; empty if closed before the archive start
+firms,exit_year,integer,,Year the company closed,eefirms archive,deleted_date,
+firms,first_seen,Date,,First snapshot that listed the company,eefirms archive,,
+firms,last_seen,Date,,Last snapshot that listed the company,eefirms archive,,
+taxes,reg_code,character,,Registry code (company ID),EMTA,Registrikood,
+taxes,year,integer,,Calendar year,EMTA,Aasta,
+taxes,quarter,integer,,Quarter (1-4),EMTA,,
+taxes,name,character,,Taxpayer name,EMTA,Nimi,
+taxes,taxpayer_type,character,,Type of taxpayer,EMTA,Liik,"company, non-profit, foundation, government, international organisation or non-resident"
+taxes,tax_total,numeric,EUR,State taxes paid in the quarter,EMTA,Riiklikud maksud,Refunds larger than taxes paid are shown as 0
+taxes,tax_labour,numeric,EUR,Labour taxes paid in the quarter,EMTA,Tööjõumaksud,
+taxes,tax_turnover,numeric,EUR,Turnover declared for VAT,EMTA,Käive,"VAT return rows 1-3; can be negative; the window is shifted (e.g. the Q1 figure covers December-February)"
+taxes,tax_employees,numeric,persons,Employees on the last day of the quarter,EMTA,Töötajate arv,Empty is not the same as zero
+taxes,revised,logical,,A later EMTA release changed this row,eefirms archive,,
+taxes,data_date,Date,,EMTA release date of the values,EMTA,Andmete seis,

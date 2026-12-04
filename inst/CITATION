@@ -1,0 +1,14 @@
+bibentry(
+  bibtype = "Manual",
+  title = "eefirms: Estonian Company Data for Student Theses",
+  author = person("Renee", "Pesor"),
+  year = "2026",
+  note = paste("R package version", meta$Version,
+               "- run ee_cite() for the data version and data source attribution"),
+  url = "https://github.com/Renkzzz/eefirms",
+  textVersion = paste0(
+    "Pesor, R. (2026). eefirms: Estonian Company Data for Student Theses. R package version ",
+    meta$Version, ". https://github.com/Renkzzz/eefirms. ",
+    "Run ee_cite() for the data version and data source attribution."
+  )
+)

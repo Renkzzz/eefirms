@@ -1,0 +1,12 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+# Data never goes into git: raw downloads, intermediate and built files live here only.
+_work/
+*.zip
+*.rds
+*.parquet
+# synthetic test fixtures (a few fake firms, no real data) must be in git so tests run on CI
+!tests/testthat/fixtures/**/*.rds
