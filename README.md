@@ -38,7 +38,7 @@ firms <- ee_panel()
 
 - `library(eefirms)` switches the package on. Run it every time you open RStudio.
 - `firms <- ee_panel()` puts the data into a table called `firms`. **One row = one company in one year.**
-- The first time takes 1–2 minutes because the data are downloaded. After that it takes seconds, even without internet.
+- The first time takes about a minute because the data (170 MB) are downloaded. After that it takes seconds, even without internet.
 - To see what each column means, run `ee_variables()`.
 
 ### 3. Keep only what you need

@@ -1,7 +1,6 @@
 # One end-to-end test against the real data server. Never runs on CRAN or offline.
 test_that("the real data can be downloaded and used for a regression", {
-  skip_on_cran()
-  skip_if_offline()
+  skip_on_cran()   # offline: skipped below when the data server cannot be reached (no curl dependency)
   skip_if(nzchar(Sys.getenv("EEFIRMS_SKIP_ONLINE")), "EEFIRMS_SKIP_ONLINE is set")
   old <- options(eefirms.cache_dir = file.path(tempdir(), "eefirms_online"), eefirms.quiet = TRUE,
                  eefirms.version = NULL, eefirms.manifest_url = NULL, eefirms.release_url = NULL)
