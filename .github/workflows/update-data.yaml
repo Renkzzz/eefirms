@@ -27,7 +27,6 @@ jobs:
     timeout-minutes: 180
     env:
       GH_TOKEN: ${{ github.token }}
-      EEFIRMS_WORK: ${{ runner.temp }}/eefirms-work
       EEFIRMS_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +44,8 @@ jobs:
       - name: Restore the archive of the latest release
         run: |
           echo "EEFIRMS_SNAPSHOT=$(date -u +%F)" >> "$GITHUB_ENV"
-          EEFIRMS_SNAPSHOT=$(date -u +%F) Rscript data-pipeline/00_restore.R
+          echo "EEFIRMS_WORK=$RUNNER_TEMP/eefirms-work" >> "$GITHUB_ENV"
+          EEFIRMS_SNAPSHOT=$(date -u +%F) EEFIRMS_WORK=$RUNNER_TEMP/eefirms-work Rscript data-pipeline/00_restore.R
       - name: Run the pipeline (discover, download, clean, archive, validate, publish)
         run: Rscript data-pipeline/run.R
       - name: Keep the validation log
