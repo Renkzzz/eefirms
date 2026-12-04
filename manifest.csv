@@ -1,0 +1,16 @@
+table,year,file,url,md5,size,rows,data_version,archive_start
+firms,,firms.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/firms.rds,810c37bc23f93851ed426015fc29147b,6048243,410828,2026-12-03,2025-04-10
+panel,2019,panel_2019.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/panel_2019.rds,c14a713f913eda490b3457b7d5092b05,20026828,206498,2026-12-03,2025-04-10
+panel,2020,panel_2020.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/panel_2020.rds,793862f20b545550fb818ed666ef32c0,22583304,224772,2026-12-03,2025-04-10
+panel,2021,panel_2021.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/panel_2021.rds,811c4a067cc187e48faaa38f4db42076,23848941,235523,2026-12-03,2025-04-10
+panel,2022,panel_2022.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/panel_2022.rds,c835c43172b71b62ed54924778881889,26816986,248072,2026-12-03,2025-04-10
+panel,2023,panel_2023.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/panel_2023.rds,c66028d7a3808a82e030676f700434a8,27857315,256092,2026-12-03,2025-04-10
+panel,2024,panel_2024.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/panel_2024.rds,7c5428e46a93735e7c1405b65f7f766b,28472709,258634,2026-12-03,2025-04-10
+panel,2025,panel_2025.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/panel_2025.rds,a89e9902f05ae2381eafbb0880c65946,27822473,252142,2026-12-03,2025-04-10
+panel,2026,panel_2026.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/panel_2026.rds,6760376b3aabcafefb874ea7aada0ac4,388602,3743,2026-12-03,2025-04-10
+taxes,2022,taxes_2022.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/taxes_2022.rds,45ea00a47a085253e5d987ce2cd7892f,6548841,593489,2026-12-03,2025-04-10
+taxes,2023,taxes_2023.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/taxes_2023.rds,bcc45e3e536c21627ade878461ac6622,6794363,620745,2026-12-03,2025-04-10
+taxes,2024,taxes_2024.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/taxes_2024.rds,04d1d161f9f4fcfcc892242ba98c1268,6973719,636228,2026-12-03,2025-04-10
+taxes,2025,taxes_2025.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/taxes_2025.rds,4ce1a59741e053e20f105116589263f9,7267401,661080,2026-12-03,2025-04-10
+taxes,2026,taxes_2026.rds,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/taxes_2026.rds,9a1fa323a6b9d998169e27c9c12ea4f4,6201427,508985,2026-12-03,2025-04-10
+variables,,variables.csv,https://github.com/Renkzzz/eefirms/releases/download/data-2026-12-03/variables.csv,9ecca8798d8faa0dc89da8dca921c823,8382,74,2026-12-03,2025-04-10
