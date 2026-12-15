@@ -10,3 +10,4 @@ _work/
 *.parquet
 # synthetic test fixtures (a few fake firms, no real data) must be in git so tests run on CI
 !tests/testthat/fixtures/**/*.rds
+!tests/testthat/fixtures/contacts/register.json.zip
