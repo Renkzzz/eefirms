@@ -7,29 +7,34 @@
 #' @section Start here:
 #' ```
 #' library(eefirms)
-#' firms <- ee_panel()   # the main table
-#' ee_variables()        # what each column means
+#' d0 <- ee_panel()   # the main table
+#' ee_variables()     # what each column means
 #' ```
 #'
 #' @section Functions:
-#' * [ee_panel()]: one row per company per year (the main table)
-#' * [ee_firms()]: find companies by name or registry code
-#' * [ee_taxes()]: tax data by quarter
-#' * [ee_exports()]: revenue by country (exports)
-#' * [ee_activities()]: revenue by field of activity
-#' * [ee_owners()]: owners that are companies or other legal entities
-#' * [ee_events()]: register history (founding, mergers, bankruptcy, ...)
-#' * [ee_pledges()]: commercial pledges (loan security)
+#' Data:
+#' * [ee_panel()]: the main table, one row per company per year
+#' * [ee_firms()]: companies as they are today, one row per company
+#' * [ee_contacts()]: today's e-mail, phone and website, straight from the
+#'   register
+#' * [ee_details()]: tables with several rows per company: quarterly taxes,
+#'   exports by country, activities, owners, register history, pledges
+#'
+#' Tools:
 #' * [ee_variables()]: what each column means
 #' * [ee_save()]: save a table to Excel or CSV
 #' * [ee_cite()]: how to cite the data
+#'
+#' How to combine the tables: [ee_join].
 #'
 #' @section Data sources:
 #' * Annual reports from the Estonian e-Business Register open data (Centre
 #'   of Registers and Information Systems, RIK), from 2019, licence CC BY 4.0.
 #' * Register data from the same source: share capital, owners, board size,
 #'   pledges and the full history of register entries. Natural persons are
-#'   never named; they are only counted.
+#'   never named; they are only counted. Contact data ([ee_contacts()]) are
+#'   read from the register on your own computer and are not stored by
+#'   eefirms.
 #' * Taxes paid, turnover and employees from the Estonian Tax and Customs
 #'   Board (EMTA) open data, by quarter from 2022.
 #'
@@ -47,9 +52,9 @@
 #' Downloaded files are saved in the folder given by
 #' `tools::R_user_dir("eefirms", "cache")`, one subfolder per data version
 #' (up to about 1.3 GB each when every table has been downloaded, unpacked
-#' so that they load fast). The two newest
-#' versions are kept. You can delete the folder at any time; the data are then
-#' downloaded again when needed.
+#' so that they load fast). The two newest versions are kept, and the contact
+#' data of the last day [ee_contacts()] was used (about 50 MB). You can delete
+#' the folder at any time; the data are then downloaded again when needed.
 #'
 #' @keywords internal
 "_PACKAGE"

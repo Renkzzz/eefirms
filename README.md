@@ -6,7 +6,7 @@ eefirms gives you official data on Estonian companies, such as revenue, profit, 
 
 - **Annual reports** (e-Business Register): every year from 2019
 - **Tax data** (Tax and Customs Board): every quarter from 2022
-- **Register data**: exports by country, owners, board size, pledges and the full register history
+- **Register data**: exports by country, owners, board size, pledges, the full register history, and today's e-mail, phone and website
 - Updated every month. Closed companies stay in the data (see [Before you write your thesis](#before-you-write-your-thesis)).
 
 ## Quick start
@@ -14,8 +14,8 @@ eefirms gives you official data on Estonian companies, such as revenue, profit, 
 ```r
 install.packages("eefirms", repos = c("https://Renkzzz.r-universe.dev", "https://cloud.r-project.org"))  # only once
 library(eefirms)      # every time you open RStudio
-firms <- ee_panel()   # get the data
-View(firms)           # look at it like a spreadsheet
+d0 <- ee_panel()      # get the data
+View(d0)              # look at it like a spreadsheet
 ```
 
 ## Step by step
@@ -34,11 +34,11 @@ install.packages("eefirms", repos = c("https://Renkzzz.r-universe.dev", "https:/
 
 ```r
 library(eefirms)
-firms <- ee_panel()
+d0 <- ee_panel()
 ```
 
 - `library(eefirms)` switches the package on. Run it every time you open RStudio.
-- `firms <- ee_panel()` puts the data into a table called `firms`. **One row = one company in one year.**
+- `d0 <- ee_panel()` puts the data into a table called `d0` ("data, version 0"). **One row = one company in one year.** When you change the data, save the result under a new name (`d1`, `d2`, ...), so `d0` always stays the original.
 - The first time takes about a minute because the data (180 MB) are downloaded. After that it takes seconds, even without internet.
 - To see what each column means, run `ee_variables()`.
 
@@ -48,7 +48,7 @@ firms <- ee_panel()
 recent <- ee_panel(years = 2021:2024)                 # only these years
 manuf  <- ee_panel(sector = "C")                      # only manufacturing
 both   <- ee_panel(years = 2021:2024, sector = "C")   # both filters at once
-big    <- subset(firms, employees >= 10)              # only firms with 10+ employees
+big    <- subset(d0, employees >= 10)                 # only firms with 10+ employees
 ee_firms("Telia")                                     # find a company by name
 ```
 
@@ -74,7 +74,7 @@ By default you get **business companies** (OÜ, AS and similar). To also include
 ```r
 install.packages("fixest")   # only once
 library(fixest)
-model <- feols(roa ~ log_assets + leverage | reg_code + year, data = firms)
+model <- feols(roa ~ log_assets + leverage | reg_code + year, data = d0)
 summary(model)
 ```
 
@@ -82,12 +82,12 @@ summary(model)
 - `| reg_code + year` adds firm and year fixed effects.
 
 If you prefer the `plm` package, install it once with `install.packages("plm")`, then run:
-`plm::plm(roa ~ log_assets + leverage, data = firms, index = c("reg_code", "year"), model = "within", effect = "twoways")`
+`plm::plm(roa ~ log_assets + leverage, data = d0, index = c("reg_code", "year"), model = "within", effect = "twoways")`
 
 ### 5. Save to a file
 
 ```r
-ee_save(firms, "my_data.csv")
+ee_save(d0, "my_data.csv")
 ```
 
 R tells you where the file was saved. To open it in Excel, use **Data → From Text/CSV**.
@@ -102,22 +102,25 @@ ee_cite()
 
 Copy the text into your thesis. It includes the data version (a date), so others can repeat your analysis.
 
-## More data
+## Add more data
 
-`ee_panel()` is all most theses need. These functions give you the rest of what the e-Business Register publishes. Each returns one table:
+`ee_panel()` is all most theses need: besides the annual reports it has tax data, export shares and audit information. For more, there are three other tables. Each has the column `reg_code`, so you can add it to `d0` with `merge()`:
 
 ```r
-exports <- ee_exports(years = 2024)        # revenue by country (exports)
-acts    <- ee_activities(years = 2024)     # revenue by field of activity
-owners  <- ee_owners()                     # owners that are companies, the state, ...
-mergers <- ee_events(type = "merger")      # register history: mergers, bankruptcies, name changes, ...
-pledges <- ee_pledges()                    # commercial pledges (security for loans)
+f0 <- ee_firms()                 # companies today: owners, board, capital, VAT number, ... (one row per company)
+d1 <- merge(d0, f0[, c("reg_code", "n_owners", "owner_foreign_share")], by = "reg_code", all.x = TRUE)
+nrow(d1) == nrow(d0)             # TRUE: still one row per company and year
+
+ee_details()                     # list of tables with several rows per company (exports by country, owners, ...)
+e0 <- ee_details("exports")      # revenue by country
+
+c0 <- ee_contacts()              # today's e-mail, phone and website, straight from the register (5-10 minutes)
 ```
 
-- **Exports.** `ee_panel()` already has `export_share`, `export_eu_share`, `export_non_eu_share`, `export_countries` and `main_export_country`. `ee_exports()` gives the revenue from every country.
-- **Owners and management.** `ee_firms()` has the number of owners and board members, the share owned by foreign owners, by companies and by the state (`owner_foreign_share`, `owner_entity_share`, `owner_public_share`), and the parent company (`parent_code`). Owners who are people are never named, only counted.
-- **Company facts.** `ee_firms()` also has share capital, municipality, VAT number, website, start of liquidation or bankruptcy, and the number and amount of pledges.
-- **Audits.** `ee_panel()` has the type of audit, the auditor's opinion, a going-concern flag and the audit firm.
+- **`ee_firms()`** shows each company as it is in the register today: number of owners and board members, foreign, company and state ownership, parent company, share capital, municipality, VAT number and pledges. Owners who are people are never named, only counted.
+- **`ee_details()`** has tables with several rows per company: quarterly taxes, exports by country, revenue by activity, owners that are companies, the register history (mergers, bankruptcy, ...) and pledges.
+- **`ee_contacts()`** downloads the register file of the day, so the e-mail addresses are always fresh, for example for a survey. Many addresses belong to people: use them only to contact the companies, and never publish them.
+- **Step-by-step examples** of adding these tables to `d0` (one country's exports, all countries as columns, mergers, a survey list): run `?ee_join`.
 
 ## Before you write your thesis
 
@@ -131,7 +134,7 @@ pledges <- ee_pledges()                    # commercial pledges (security for lo
   - `tax_turnover` and `tax_employees` come from the Tax and Customs Board (from 2022) and are measured differently.
   - Don't mix them in one variable.
 - **Empty cells (`NA`)** mean the value was not reported or cannot be calculated, for example ROE when equity is negative.
-- **Extreme values.** Ratios can be huge for tiny firms. Consider a size limit, for example `subset(firms, assets >= 10000)`, and state it in your thesis.
+- **Extreme values.** Ratios can be huge for tiny firms. Consider a size limit, for example `subset(d0, assets >= 10000)`, and state it in your thesis. R shows very large or small numbers like `1.2e+03` (= 1200); to see ordinary numbers, run `options(scipen = 999)`.
 - **Keep the same data.** New data arrive every month, so numbers may change slightly. To freeze your data, run `options(eefirms.version = "DATE")` before `ee_panel()`. The date is shown by `ee_cite()`.
 
 ## All functions
@@ -139,18 +142,14 @@ pledges <- ee_pledges()                    # commercial pledges (security for lo
 | Function | What it gives you |
 |---|---|
 | `ee_panel()` | Main table: one row per company per year |
-| `ee_firms("name")` | Find companies by name or registry code |
-| `ee_taxes()` | Tax data by quarter: taxes paid, turnover, employees |
-| `ee_exports()` | Revenue by country (exports) |
-| `ee_activities()` | Revenue by field of activity |
-| `ee_owners()` | Owners that are companies or other legal entities |
-| `ee_events()` | Register history: founding, mergers, bankruptcy, name changes, ... |
-| `ee_pledges()` | Commercial pledges (security for loans) |
+| `ee_firms()` | Companies today: one row per company. `ee_firms("name")` finds a company |
+| `ee_contacts()` | Today's e-mail, phone and website: one row per company |
+| `ee_details("...")` | Several rows per company: taxes by quarter, exports, owners, register history, ... |
 | `ee_variables()` | What each column means |
 | `ee_save(data, "file.csv")` | Save a table to a CSV or Excel (`.xlsx`) file |
 | `ee_cite()` | How to cite the data |
 
-For more detail, type `?` and the function name, for example `?ee_panel`.
+For more detail, type `?` and the function name, for example `?ee_panel`. How to combine tables: `?ee_join`.
 
 ## Most used columns
 
@@ -183,6 +182,6 @@ All columns: `ee_variables()`.
 
 ## Data sources and licence
 
-- Estonian e-Business Register open data, Centre of Registers and Information Systems (RIK), licence CC BY 4.0: annual reports and register data. People who own or manage companies are never named in eefirms; they are only counted.
+- Estonian e-Business Register open data, Centre of Registers and Information Systems (RIK), licence CC BY 4.0: annual reports and register data. People who own or manage companies are never named in eefirms; they are only counted. `ee_contacts()` reads the contact data from the register on your own computer; eefirms does not store them.
 - Estonian Tax and Customs Board (EMTA) open data.
 - eefirms is an independent project, not affiliated with RIK or EMTA. The package code is under the MIT licence.

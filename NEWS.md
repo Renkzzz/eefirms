@@ -1,3 +1,20 @@
+# eefirms 1.2.0
+
+* Fewer functions, three kinds of tables: `ee_panel()` (one row per company
+  and year), `ee_firms()` (companies today, one row per company) and the new
+  `ee_details("...")` for the tables with several rows per company (taxes,
+  exports, activities, owners, events, pledges). `ee_details()` with no type
+  lists them.
+* New `ee_contacts()`: today's e-mail, mobile, phone and website of every
+  company, read straight from the e-Business Register on the student's
+  computer (about 220 MB, once a day). eefirms does not store contact data.
+* New help page `?ee_join` with step-by-step examples of adding the other
+  tables to the panel (`d0`, `d1`, ...) without duplicating rows.
+* `ee_taxes()`, `ee_exports()`, `ee_activities()`, `ee_owners()`,
+  `ee_events()` and `ee_pledges()` still work, so older code keeps running;
+  they are no longer listed in the help index or the README.
+* README and help examples call the main table `d0`.
+
 # eefirms 1.1.0
 
 * Five new functions give the rest of what the e-Business Register publishes:

@@ -63,13 +63,18 @@ check_years <- function(years, table, what) {
   avail <- available_years(table)
   if (!length(avail)) abort("This data version (", get_manifest()$data_version[1], ") has no ", what, ".")
   if (is.null(years)) return(avail)
-  if (!is.numeric(years) || !length(years) || anyNA(years) || any(years != round(years))) {
-    abort("`years` must be whole numbers, for example years = 2021:2024.")
-  }
+  years <- check_whole(years)
   bad <- setdiff(years, avail)
   if (length(bad)) {
     abort("There are no ", what, " for ", paste(bad, collapse = ", "),
           ". Available years: ", format_years(avail), ".")
+  }
+  years
+}
+
+check_whole <- function(years) {
+  if (!is.numeric(years) || !length(years) || anyNA(years) || any(years != round(years))) {
+    abort("`years` must be whole numbers, for example years = 2021:2024.")
   }
   sort(unique(as.integer(years)))
 }

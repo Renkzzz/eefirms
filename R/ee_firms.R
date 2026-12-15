@@ -1,8 +1,14 @@
-#' Find companies by name or registry code
+#' Get companies as they are today: one row per company
 #'
 #' Returns one row per company ever seen in the data, including closed
-#' companies. Use it to look up a company's registry code (`reg_code`) and
-#' basic facts.
+#' companies: municipality, VAT number, share capital, number of owners and
+#' board members, foreign and state ownership, parent company, pledges and
+#' more, as the register shows them at the data version. Use it to look up a
+#' company's registry code (`reg_code`), or add its columns to [ee_panel()]
+#' with `merge()` (see [ee_join]).
+#'
+#' These columns describe the company today, not in each past year. For
+#' today's e-mail, phone and website, use [ee_contacts()].
 #'
 #' @param search Part of the company name, or the start of a registry code.
 #'   Upper/lower case and Estonian letters do not matter: `"toostus"` also
@@ -11,7 +17,7 @@
 #' @export
 #' @examplesIf interactive()
 #' ee_firms("Telia")
-#' ee_firms("10234957")
+#' f0 <- ee_firms()
 ee_firms <- function(search = NULL) {
   if (!is.null(search)) {
     if (length(search) != 1 || is.na(search) || !nzchar(trimws(search))) {

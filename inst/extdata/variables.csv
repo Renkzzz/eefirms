@@ -76,7 +76,7 @@ firms,exit_year,integer,,Year the company closed,eefirms archive,deleted_date,
 firms,first_seen,Date,,First snapshot that listed the company,eefirms archive,,
 firms,last_seen,Date,,Last snapshot that listed the company,eefirms archive,,
 firms,vat_number,character,,VAT number,RIK,kmkr_nr,Empty if the company is not registered for VAT
-firms,website,character,,Website,RIK,sidevahendid (WWW),As given to the register; often empty
+firms,website,character,,Website,RIK,sidevahendid (WWW),As given to the register at the data version (about 6 % of companies); ee_contacts() gives today's value
 firms,register_url,character,,Page of the company in the e-Business Register,RIK,teabesysteemi_link,
 firms,capital,numeric,,Registered share capital,RIK,kapitalid,In capital_currency (almost always EUR)
 firms,capital_currency,character,,Currency of the share capital,RIK,kapitali_valuuta,
@@ -158,3 +158,10 @@ pledges,pledgee_code,character,,Registry code of the pledgee,RIK,pidaja_kood,Onl
 pledges,pledgee_name,character,,Name of the pledgee (usually a bank),RIK,pidaja_nimi,Only for legal entities
 pledges,pledgee_country,character,,Country of the pledgee (ISO 3166 two-letter code),RIK,pidaja_riik,Only for legal entities
 pledges,current,logical,,Pledge in the latest data,eefirms archive,,FALSE = the pledge has gone from the register
+contacts,reg_code,character,,Registry code (company ID),RIK (today),ariregistri_kood,ee_contacts() reads the register file of the day; these data are not part of the eefirms data versions
+contacts,name,character,,Company name,RIK (today),nimi,
+contacts,legal_form,character,,Legal form,RIK (today),oiguslik_vorm,"Estonian abbreviation, e.g. OÜ, AS, MTÜ"
+contacts,email,character,,E-mail address(es),RIK (today),sidevahendid (EMAIL),"Several addresses are separated by ""; "". Many belong to people: use them only to contact the company and never publish them"
+contacts,mobile,character,,Mobile phone number(s),RIK (today),sidevahendid (MOB),"Several numbers are separated by ""; """
+contacts,phone,character,,Phone number(s),RIK (today),sidevahendid (TEL),"Several numbers are separated by ""; """
+contacts,website,character,,Website(s),RIK (today),sidevahendid (WWW),Given by about 6 % of companies

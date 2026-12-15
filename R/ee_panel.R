@@ -8,6 +8,9 @@
 #' The first call downloads the data, which takes a minute or two. Later calls
 #' read the copy saved on your computer and also work without internet.
 #'
+#' To add more data, such as owners, exports by country or contact data, see
+#' [ee_join].
+#'
 #' @param years Which financial years you want, for example `2021:2024`.
 #'   Leave empty for all years.
 #' @param sector Industry letter(s), for example `"C"` for manufacturing or
@@ -21,8 +24,8 @@
 #' @seealso [survivorship] about closed companies, [ee_save()] to save the table.
 #' @export
 #' @examplesIf interactive()
-#' firms <- ee_panel(years = 2023, sector = "C")
-#' summary(firms$roa)
+#' d0 <- ee_panel(years = 2023, sector = "C")
+#' summary(d0$roa)
 ee_panel <- function(years = NULL, sector = NULL, all_entities = FALSE) {
   check_flag(all_entities, "all_entities")
   sector <- check_sector(sector)

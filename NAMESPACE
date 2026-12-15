@@ -2,6 +2,8 @@
 
 export(ee_activities)
 export(ee_cite)
+export(ee_contacts)
+export(ee_details)
 export(ee_events)
 export(ee_exports)
 export(ee_firms)

@@ -12,12 +12,11 @@ columns \code{type}, \code{source}, \code{source_field} and \code{notes}.
 }
 \description{
 Prints the data dictionary: every column of every table (\code{\link[=ee_panel]{ee_panel()}},
-\code{\link[=ee_firms]{ee_firms()}}, \code{\link[=ee_taxes]{ee_taxes()}}, \code{\link[=ee_exports]{ee_exports()}}, \code{\link[=ee_activities]{ee_activities()}},
-\code{\link[=ee_owners]{ee_owners()}}, \code{\link[=ee_events]{ee_events()}}, \code{\link[=ee_pledges]{ee_pledges()}}) with its unit and meaning.
-Works without internet.
+\code{\link[=ee_firms]{ee_firms()}}, \code{\link[=ee_contacts]{ee_contacts()}} and the tables of \code{\link[=ee_details]{ee_details()}}) with its
+unit and meaning. Works without internet.
 }
 \examples{
 ee_variables()
 vars <- ee_variables()
-vars[vars$name == "leverage", "notes"]
+vars[vars$name == "leverage", c("label", "notes")]
 }

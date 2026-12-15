@@ -31,11 +31,14 @@ what every column means.
 \details{
 The first call downloads the data, which takes a minute or two. Later calls
 read the copy saved on your computer and also work without internet.
+
+To add more data, such as owners, exports by country or contact data, see
+\link{ee_join}.
 }
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-firms <- ee_panel(years = 2023, sector = "C")
-summary(firms$roa)
+d0 <- ee_panel(years = 2023, sector = "C")
+summary(d0$roa)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

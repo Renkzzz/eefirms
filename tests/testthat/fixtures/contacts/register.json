@@ -1,0 +1,109 @@
+[
+    {
+        "ariregistri_kood":10000001,
+        "nimi":"Õnne Pagar OÜ",
+        "yldandmed":{
+            "esmaregistreerimise_kpv":"01.02.2010",
+            "oiguslik_vorm":"OÜ",
+            "oigusjargsused":[
+                {
+                    "kirje_id":1,
+                    "ariregistri_kood":12345678,
+                    "nimi":"Someone Else OÜ"
+                }
+            ],
+            "sidevahendid":[
+                {
+                    "kirje_id":11,
+                    "liik":"EMAIL",
+                    "liik_tekstina":"Elektronposti aadress",
+                    "sisu":"info@onnepagar.example",
+                    "lopp_kpv":null,
+                    "kaardi_piirkond":5
+                },
+                {
+                    "kirje_id":12,
+                    "liik":"EMAIL",
+                    "liik_tekstina":"Elektronposti aadress",
+                    "sisu":"old@onnepagar.example",
+                    "lopp_kpv":"01.01.2024",
+                    "kaardi_piirkond":5
+                },
+                {
+                    "kirje_id":13,
+                    "liik":"MOB",
+                    "liik_tekstina":"Mobiiltelefon",
+                    "sisu":"+372 5000 0001",
+                    "lopp_kpv":null,
+                    "kaardi_piirkond":null
+                },
+                {
+                    "kirje_id":14,
+                    "liik":"WWW",
+                    "liik_tekstina":"Veebilehe aadress",
+                    "sisu":"www.onnepagar.example",
+                    "lopp_kpv":null,
+                    "kaardi_piirkond":null
+                }
+            ]
+        }
+    },
+    {
+        "ariregistri_kood":10000002,
+        "nimi":"Mari Maasikas FIE",
+        "yldandmed":{
+            "oiguslik_vorm":"FIE",
+            "sidevahendid":[
+                {
+                    "kirje_id":21,
+                    "liik":"EMAIL",
+                    "liik_tekstina":"Elektronposti aadress",
+                    "sisu":"mari@person.example",
+                    "lopp_kpv":null,
+                    "kaardi_piirkond":5
+                }
+            ]
+        }
+    },
+    {
+        "ariregistri_kood":10000003,
+        "nimi":"Tehas AS",
+        "yldandmed":{
+            "oiguslik_vorm":"AS",
+            "sidevahendid":[]
+        }
+    },
+    {
+        "ariregistri_kood":80000004,
+        "nimi":"MTÜ \"Kodu\" ä\\",
+        "yldandmed":{
+            "oiguslik_vorm":"MTÜ",
+            "sidevahendid":[
+                {
+                    "kirje_id":41,
+                    "liik":"EMAIL",
+                    "liik_tekstina":"Elektronposti aadress",
+                    "sisu":"kodu@example.org ",
+                    "lopp_kpv":null,
+                    "kaardi_piirkond":5
+                },
+                {
+                    "kirje_id":42,
+                    "liik":"EMAIL",
+                    "liik_tekstina":"Elektronposti aadress",
+                    "sisu":"juhatus@example.org",
+                    "lopp_kpv":null,
+                    "kaardi_piirkond":5
+                },
+                {
+                    "kirje_id":43,
+                    "liik":"TEL",
+                    "liik_tekstina":"Telefon",
+                    "sisu":"600 0000",
+                    "lopp_kpv":null,
+                    "kaardi_piirkond":5
+                }
+            ]
+        }
+    }
+]

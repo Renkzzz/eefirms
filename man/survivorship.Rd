@@ -32,7 +32,7 @@ in which the company was missing, so it can be up to about a month late.
 \code{deleted_date} are empty, and \code{name}, \code{county} and \code{founded} may be empty
 too. Their annual reports are still included.
 \item The Tax and Customs Board removes closed companies from its files, so tax
-data (\code{tax_} columns and \code{\link[=ee_taxes]{ee_taxes()}}) of closed companies may be
+data (\code{tax_} columns and \code{ee_details("taxes")}) of closed companies may be
 incomplete.
 \item A company that stops filing reports but is not yet deleted still has
 \code{in_register = TRUE}. Missing years are not the same as closure.
@@ -43,8 +43,8 @@ incomplete.
 
 \code{exit_year} lets you study which companies close and why, for example:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{firms <- ee_panel()
-firms$exit <- !is.na(firms$exit_year) & firms$exit_year == firms$year + 1
+\if{html}{\out{<div class="sourceCode">}}\preformatted{d0 <- ee_panel()
+d0$exit <- !is.na(d0$exit_year) & d0$exit_year == d0$year + 1
 }\if{html}{\out{</div>}}
 
 Because the archive starts in April 2025, exits can be dated from 2025

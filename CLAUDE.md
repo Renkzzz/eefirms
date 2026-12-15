@@ -159,18 +159,25 @@ Validation (`05`). If any check fails, nothing is released:
 
 ## 5. Package (student side)
 
-### 5.1 Functions (six in 1.0.0; five register functions added in 1.1.0)
+### 5.1 Functions (seven student-facing since 1.2.0)
+
+Since 1.2.0 (Renee's decision, Dec 2026) there are three kinds of tables, kept apart: the **panel**
+(`ee_panel()`, history, one row per firm-year), the **firm today** (`ee_firms()` at the data version,
+`ee_contacts()` live from RIK) and **details** with several rows per firm (`ee_details(type)`). Firm-today
+columns are never put into the panel; students merge them by `reg_code` (help page `?ee_join`, which
+names the tables `d0`, `f0`, `e0`, `c0`, `d1`). The 1.0/1.1 functions `ee_taxes()`, `ee_exports()`,
+`ee_activities()`, `ee_owners()`, `ee_events()` and `ee_pledges()` stay exported for old code but are
+hidden from the index (`?older-names`) and README.
 
 | Function | Returns |
 |---|---|
 | `ee_panel(years = NULL, sector = NULL, all_entities = FALSE)` | The firm-year panel (5.2). By default only business companies (OÜ, AS, TÜ, UÜ, tulundusühistu, SE, SCE, and FIL = branch of a foreign company; codes in the report file: OÜ, AS, TÜ, UÜ, TÜH, SE, SCE, FIL). `all_entities = TRUE` adds non-profits, foundations, apartment associations and public bodies. |
 | `ee_firms(search = NULL)` | One row per firm ever seen. `search` is part of the name (case- and accent-insensitive) or a registry code. |
-| `ee_taxes(years = NULL)` | Firm-quarter EMTA data, legal entities only. |
+| `ee_contacts()` | Today's e-mail, mobile, phone and website per firm (no FIE). Downloads RIK's `yldandmed.json.zip` (~220 MB) on the student's computer, reads it with base R (no JSON package), caches the result for the day in `<cache>/contacts/`. Contact data are never stored in releases or on GitHub. |
+| `ee_details(type = NULL, years = NULL)` | `"taxes"`, `"exports"`, `"activities"`, `"owners"`, `"events"`, `"pledges"`; no type prints the list. |
 | `ee_variables()` | Prints the full data dictionary (all rows) and returns it invisibly. |
 | `ee_save(data, file)` | Writes `.xlsx` (via writexl) or `.csv` (UTF-8), chosen by the file extension, and prints the full path. If the data have more rows than Excel allows (1,048,575 data rows), stop and suggest fewer years, a sector filter or `.csv`. |
 | `ee_cite()` | Citation text: package, data version, `archive_start`, and attribution for RIK (CC BY 4.0) and EMTA. |
-| `ee_exports(years)`, `ee_activities(years)` | Long annex tables: revenue by country and by EMTAK activity, one row per firm-year-country/activity (1.1.0). |
-| `ee_owners()`, `ee_events(type)`, `ee_pledges()` | Register data: legal-entity owners, dated register entries and changes, commercial pledges (1.1.0). |
 
 Check inputs and give helpful messages. For an unknown year, list the available years. For an unknown sector, list the valid letters with their names.
 

@@ -2,7 +2,7 @@
 % Please edit documentation in R/ee_firms.R
 \name{ee_firms}
 \alias{ee_firms}
-\title{Find companies by name or registry code}
+\title{Get companies as they are today: one row per company}
 \usage{
 ee_firms(search = NULL)
 }
@@ -16,12 +16,19 @@ A table (tibble), one row per company.
 }
 \description{
 Returns one row per company ever seen in the data, including closed
-companies. Use it to look up a company's registry code (\code{reg_code}) and
-basic facts.
+companies: municipality, VAT number, share capital, number of owners and
+board members, foreign and state ownership, parent company, pledges and
+more, as the register shows them at the data version. Use it to look up a
+company's registry code (\code{reg_code}), or add its columns to \code{\link[=ee_panel]{ee_panel()}}
+with \code{merge()} (see \link{ee_join}).
+}
+\details{
+These columns describe the company today, not in each past year. For
+today's e-mail, phone and website, use \code{\link[=ee_contacts]{ee_contacts()}}.
 }
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 ee_firms("Telia")
-ee_firms("10234957")
+f0 <- ee_firms()
 \dontshow{\}) # examplesIf}
 }

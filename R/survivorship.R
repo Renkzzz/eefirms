@@ -22,7 +22,7 @@
 #'   `deleted_date` are empty, and `name`, `county` and `founded` may be empty
 #'   too. Their annual reports are still included.
 #' * The Tax and Customs Board removes closed companies from its files, so tax
-#'   data (`tax_` columns and [ee_taxes()]) of closed companies may be
+#'   data (`tax_` columns and `ee_details("taxes")`) of closed companies may be
 #'   incomplete.
 #' * A company that stops filing reports but is not yet deleted still has
 #'   `in_register = TRUE`. Missing years are not the same as closure.
@@ -30,8 +30,8 @@
 #' @section Studying firm exit:
 #' `exit_year` lets you study which companies close and why, for example:
 #' ```
-#' firms <- ee_panel()
-#' firms$exit <- !is.na(firms$exit_year) & firms$exit_year == firms$year + 1
+#' d0 <- ee_panel()
+#' d0$exit <- !is.na(d0$exit_year) & d0$exit_year == d0$year + 1
 #' ```
 #' Because the archive starts in April 2025, exits can be dated from 2025
 #' onwards.

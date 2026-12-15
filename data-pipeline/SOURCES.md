@@ -203,8 +203,13 @@ Findings:
   everywhere, also as owners or pledgees. No deleted firms are in yldandmed (`kustutamise_kpv` is never set).
 - Person fields present in the files (names, birth dates, ID hashes, addresses, e-mails) are never read
   into outputs: 03b blanks names and codes of every row with `isiku_tyyp != "J"` right after parsing.
-- Contact data (`sidevahendid`): EMAIL, MOB, TEL, FAX, WWW, MUU. Only WWW is read (e-mails and phones
-  can be personal).
+- Contact data (`sidevahendid`): EMAIL, MOB, TEL, FAX, WWW, MUU. The pipeline reads only WWW (e-mails and
+  phones can be personal). In 2026-12, 98 % of non-FIE entities gave an e-mail (65 % at free-mail domains
+  such as gmail.com, 16 % generic info@/office@ at a company domain), 46 % a mobile, 12 % a phone and 6 %
+  a website. Since 1.2.0 `ee_contacts()` reads EMAIL, MOB, TEL and WWW from this file on the student's
+  computer; nothing is published. It needs no JSON package: the file is pretty-printed with one field per
+  line (company fields at 8 spaces, `oiguslik_vorm` at 12, contact fields at 20; `sisu` two lines and
+  `lopp_kpv` three lines below `liik`). Reading the 104 million lines takes about 5 minutes.
 - Shareholder rows (`osanikud`) have `osaluse_protsent` (string, e.g. "75.04"), `osaluse_omandiliik`
   (L = sole, Y = joint) and `grupp` (joint owners share a group). No `lopp_kpv` is ever set: the files
   hold the current state, so the archive (first_seen/last_seen) records ownership changes.
