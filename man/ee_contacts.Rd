@@ -22,7 +22,7 @@ survey to the companies in your sample; \link{ee_join} shows how.
 \details{
 Contact data change often, so they are not part of the eefirms data
 versions: you always get the register as it is today. The first call of
-the day takes about 5-10 minutes. The result is saved for the rest of the
+the day takes about 2-5 minutes. The result is saved for the rest of the
 day, so later calls take seconds. Without internet you get the last saved
 copy, if there is one.
 

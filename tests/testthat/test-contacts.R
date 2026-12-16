@@ -29,18 +29,13 @@ test_that("reading shows its progress on one line, up to 100%", {
   expect_identical(paste(msgs, collapse = ""), "Reading: 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%\n")
 })
 
-test_that("the chunked reader gives the same result whatever the chunk boundaries", {
-  l <- readLines(contacts_fixture("register.json"), encoding = "UTF-8")
-  ind <- json_indents(l)
-  whole <- contact_chunk(l, ind, NA_character_)
-  for (cut in 5:(length(l) - 1)) {
-    a <- contact_chunk(l[1:cut], ind, NA_character_, n = cut - 4L)
-    b <- contact_chunk(l[(cut - 3L):length(l)], ind, a$code)
-    both <- rbind(a$contacts, b$contacts)
-    expect_identical(both$value, whole$contacts$value, label = paste("cut at line", cut))
-    expect_identical(both$reg_code, whole$contacts$reg_code)
-    key <- function(f) sort(paste(f$field, f$reg_code, f$v))
-    expect_identical(key(rbind(a$firms, b$firms)), key(whole$firms))
+test_that("the block reader gives the same result whatever the block size", {
+  old <- options(eefirms.quiet = TRUE)
+  on.exit(options(old))
+  whole <- parse_contacts(contacts_fixture("register.json"))
+  for (size in c(37, 100, 333, 512, 1000, 2047)) {
+    expect_identical(parse_contacts(contacts_fixture("register.json"), block = size), whole,
+                     label = paste("block size", size))
   }
 })
 

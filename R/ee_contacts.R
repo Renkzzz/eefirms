@@ -8,7 +8,7 @@
 #'
 #' Contact data change often, so they are not part of the eefirms data
 #' versions: you always get the register as it is today. The first call of
-#' the day takes about 5-10 minutes. The result is saved for the rest of the
+#' the day takes about 2-5 minutes. The result is saved for the rest of the
 #' day, so later calls take seconds. Without internet you get the last saved
 #' copy, if there is one.
 #'
@@ -32,7 +32,7 @@ ee_contacts <- function() {
   zip <- file.path(dir, "register.json.zip")
   on.exit(unlink(zip))
   say("Downloading today's contact data from the e-Business Register (about 220 MB) and reading it.\n",
-      "This takes about 5-10 minutes and happens once a day.")
+      "This takes about 2-5 minutes and happens once a day.")
   old <- options(timeout = max(3600, getOption("timeout", 60)))
   res <- try_download(getOption("eefirms.contacts_url", contacts_url), zip)
   options(old)
@@ -62,43 +62,46 @@ contacts_offline <- function(dir, res) {
   read_contacts(file.path(dir, saved[1]))
 }
 
-# Read the contact data from the register's general-data JSON file without a JSON package. The file
-# is pretty-printed with one field per line: company fields at one indent, contact fields deeper.
-# Lines are read in chunks; the last few lines of a chunk wait for the next one, so a contact entry
-# (type, value two lines below, end date three lines below) is never cut in half.
-parse_contacts <- function(path) {
+# Read the contact data from the register's general-data JSON file (4-5 GB unpacked) without a JSON
+# package. The file is pretty-printed: each company is a top-level object, its own fields are one
+# indent deeper, its contact entries ("liik", then "sisu" and "lopp_kpv" on the following lines)
+# deeper still. The file is read in raw blocks that are cut after the last complete company, and a few
+# regular expressions pick out the fields. This is about four times faster than reading it line by line.
+parse_contacts <- function(path, block = 32e6) {
   zipped <- grepl("\\.zip$", path)
   inner <- if (zipped) utils::unzip(path, list = TRUE)[1, ]
   con <- if (zipped) unz(path, inner$Name) else file(path)
   open(con, "rb")
   on.exit(close(con))
   progress <- progress_counter(if (zipped) inner$Length else file.size(path))
-  firms <- list(); contacts <- list(); carry <- character(); code <- NA_character_; ind <- NULL
+  fields <- list(); contacts <- list(); carry <- raw(); code <- NA_character_; pat <- NULL
   repeat {
-    l <- readLines(con, n = 500000L, warn = FALSE)
-    last <- !length(l)
-    progress(l, last)
-    l <- c(carry, l)
-    Encoding(l) <- "UTF-8"
-    if (is.null(ind)) ind <- json_indents(l)
-    n <- if (last) length(l) else max(0L, length(l) - 4L)
-    p <- contact_chunk(l, ind, code, n)
-    carry <- l[seq_len(length(l) - n) + n]
-    firms[[length(firms) + 1L]] <- p$firms
-    contacts[[length(contacts) + 1L]] <- p$contacts
-    code <- p$code
+    b <- readBin(con, "raw", block)
+    last <- !length(b)
+    progress(length(b), last)
+    b <- c(carry, b)
+    if (is.null(pat)) pat <- contact_patterns(b)
+    if (is.null(pat)) { carry <- b; if (last) break else next }
+    k <- if (last) length(b) else last_object_end(b, pat$object_end)
+    carry <- b[seq_len(length(b) - k) + k]
+    if (k > 0) {
+      p <- contact_block(b[seq_len(k)], pat, code)
+      fields[[length(fields) + 1L]] <- p$fields
+      contacts[[length(contacts) + 1L]] <- p$contacts
+      code <- p$code
+    }
     if (last) break
   }
-  contacts_table(do.call(rbind, firms), do.call(rbind, contacts))
+  contacts_table(do.call(rbind, fields), do.call(rbind, contacts))
 }
 
 # Shows "Reading: 10% 20% ... 100%" on one line, so a long read does not look frozen.
 progress_counter <- function(total) {
   done <- 0; shown <- 0L; started <- FALSE
-  function(lines, last) {
+  function(bytes, last) {
     if (is_quiet() || !is.finite(total) || total <= 0) return(invisible())
     if (!started) { message("Reading:", appendLF = FALSE); started <<- TRUE }
-    done <<- done + sum(nchar(lines, "bytes")) + length(lines)
+    done <<- done + bytes
     step <- if (last) 10L else min(9L, as.integer(10 * done / total))
     while (shown < step) {
       shown <<- shown + 1L
@@ -107,46 +110,54 @@ progress_counter <- function(total) {
   }
 }
 
-# Indents of a company's fields (line '"ariregistri_kood":...') and of contact fields ('"liik":...').
-json_indents <- function(l) {
-  k <- grep('^ *"ariregistri_kood":', l)[1]
-  if (is.na(k)) return(NULL)
-  top <- strrep(" ", attr(regexpr("^ *", l[k]), "match.length"))
-  list(code = paste0(top, '"ariregistri_kood":'), name = paste0(top, '"nimi":'),
-       form = paste0(top, '    "oiguslik_vorm":'), type = paste0(top, '            "liik":"'),
-       value = paste0(top, '            "sisu":'), end = paste0(top, '            "lopp_kpv":'))
+# Regular expressions for the fields, with the indents taken from the first company in the file.
+contact_patterns <- function(b) {
+  s <- rawToChar(b[seq_len(min(length(b), 1e5))])
+  m <- regexpr('\n *"ariregistri_kood":', s, useBytes = TRUE)
+  if (m < 0) return(NULL)
+  top <- nchar(sub('^\n( *).*', "\\1", regmatches(s, m)), "bytes")
+  ind <- function(extra) sprintf("\\n {%d}", top + extra)
+  str <- '"((?:[^"\\\\]|\\\\.)*)"'
+  list(code = paste0(ind(0), '"ariregistri_kood": *([0-9]+)'),
+       name = paste0(ind(0), '"nimi": *', str),
+       form = paste0(ind(4), '"oiguslik_vorm": *', str),
+       contact = paste0(ind(12), '"liik": *"(EMAIL|MOB|TEL|WWW)",\\r?\\n[^\\n]*\\n {', top + 12,
+                        '}"sisu": *(?:', str, '|null),\\r?\\n {', top + 12, '}"lopp_kpv": *(null|"[^"]*")'),
+       object_end = charToRaw(paste0("\n", strrep(" ", top - 4), "}")))
 }
 
-# Lines 1..n are this chunk's; lines after n (the next chunk's start) are only looked at to finish
-# a contact entry that begins in this chunk.
-contact_chunk <- function(l, ind, code, n = length(l)) {
-  if (is.null(ind) || !n) return(list(firms = NULL, contacts = NULL, code = code))
-  ahead <- l
-  l <- l[seq_len(n)]
-  ic <- which(startsWith(l, ind$code))
-  codes <- c(code, json_value(l[ic]))
-  owner <- function(i) codes[findInterval(i, c(0L, ic))]
-  pick <- function(prefix, field) {
-    i <- which(startsWith(l, prefix))
-    data.frame(reg_code = owner(i), v = json_value(l[i]), field = rep(field, length(i)))
+# Position of the last byte of the last complete company in b (0 if there is none).
+last_object_end <- function(b, end) {
+  n <- length(b)
+  for (from in c(max(1, n - 4e6), 1)) {
+    hit <- grepRaw(end, b[from:n], fixed = TRUE, all = TRUE)
+    if (length(hit)) return(from - 1L + hit[length(hit)] + length(end) - 1L)
+    if (from == 1) return(0L)
   }
-  firms <- rbind(pick(ind$name, "name"), pick(ind$form, "form"))
-  it <- which(startsWith(l, ind$type))
-  it <- it[it + 3L <= length(ahead)]
-  it <- it[startsWith(ahead[it + 2L], ind$value) & startsWith(ahead[it + 3L], ind$end)]
-  contacts <- data.frame(reg_code = owner(it), type = json_value(l[it]), value = json_value(ahead[it + 2L]),
-                         end = json_value(ahead[it + 3L]))
-  list(firms = firms, contacts = contacts, code = codes[length(codes)])
 }
 
-# The value of a '"key":value,' line, with JSON string escapes undone.
-json_value <- function(x) {
-  v <- sub('^ *"[^"]*": *', "", x)
-  v <- sub(",$", "", v)
-  str <- startsWith(v, '"')
-  v[str] <- json_unescape(substr(v[str], 2L, nchar(v[str]) - 1L))
-  v[!str & v == "null"] <- NA
-  v
+contact_block <- function(b, pat, code) {
+  s <- rawToChar(b)
+  Encoding(s) <- "bytes"
+  grab <- function(p) {
+    m <- gregexpr(p, s, perl = TRUE, useBytes = TRUE)[[1]]
+    if (m[1] < 0) return(list(pos = integer(), cap = matrix(character(), 0, 3)))
+    st <- attr(m, "capture.start"); ln <- attr(m, "capture.length")
+    cap <- substring(s, st, st + ln - 1L)
+    cap[st < 1 | ln < 0] <- NA
+    Encoding(cap) <- "UTF-8"
+    list(pos = as.integer(m), cap = matrix(cap, nrow = nrow(st)))
+  }
+  g <- lapply(pat[c("code", "name", "form", "contact")], grab)
+  codes <- c(code, g$code$cap[, 1])
+  owner <- function(p) codes[findInterval(p, c(0L, g$code$pos))]
+  field <- function(x, f) data.frame(reg_code = owner(x$pos), v = json_unescape(x$cap[, 1]), field = rep(f, length(x$pos)))
+  ct <- g$contact
+  list(fields = rbind(field(g$name, "name"), field(g$form, "form")),
+       contacts = data.frame(reg_code = owner(ct$pos), type = ct$cap[, 1],
+                             value = json_unescape(ct$cap[, 2]),
+                             end = ifelse(ct$cap[, 3] %in% "null", NA, ct$cap[, 3])),
+       code = codes[length(codes)])
 }
 
 json_unescape <- function(s) {

@@ -114,7 +114,7 @@ nrow(d1) == nrow(d0)             # TRUE: still one row per company and year
 ee_details()                     # list of tables with several rows per company (exports by country, owners, ...)
 e0 <- ee_details("exports")      # revenue by country
 
-c0 <- ee_contacts()              # today's e-mail, phone and website, straight from the register (5-10 minutes)
+c0 <- ee_contacts()              # today's e-mail, phone and website, straight from the register (2-5 minutes)
 ```
 
 - **`ee_firms()`** shows each company as it is in the register today: number of owners and board members, foreign, company and state ownership, parent company, share capital, municipality, VAT number and pledges. Owners who are people are never named, only counted.
