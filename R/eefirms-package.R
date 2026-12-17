@@ -25,7 +25,8 @@
 #' * [ee_save()]: save a table to Excel or CSV
 #' * [ee_cite()]: how to cite the data
 #'
-#' How to combine the tables: [ee_join].
+#' How to combine the tables: [ee_join]. How to draw a survey sample:
+#' [ee_sampling].
 #'
 #' @section Data sources:
 #' * Annual reports from the Estonian e-Business Register open data (Centre
@@ -53,7 +54,7 @@
 #' `tools::R_user_dir("eefirms", "cache")`, one subfolder per data version
 #' (up to about 1.3 GB each when every table has been downloaded, unpacked
 #' so that they load fast). The two newest versions are kept, and the contact
-#' data of the last day [ee_contacts()] was used (about 50 MB). You can delete
+#' data of the last day [ee_contacts()] was used (about 10 MB). You can delete
 #' the folder at any time; the data are then downloaded again when needed.
 #'
 #' @keywords internal

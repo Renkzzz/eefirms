@@ -38,7 +38,8 @@ Tools:
 \item \code{\link[=ee_cite]{ee_cite()}}: how to cite the data
 }
 
-How to combine the tables: \link{ee_join}.
+How to combine the tables: \link{ee_join}. How to draw a survey sample:
+\link{ee_sampling}.
 }
 
 \section{Data sources}{
@@ -76,7 +77,7 @@ Downloaded files are saved in the folder given by
 \code{tools::R_user_dir("eefirms", "cache")}, one subfolder per data version
 (up to about 1.3 GB each when every table has been downloaded, unpacked
 so that they load fast). The two newest versions are kept, and the contact
-data of the last day \code{\link[=ee_contacts]{ee_contacts()}} was used (about 50 MB). You can delete
+data of the last day \code{\link[=ee_contacts]{ee_contacts()}} was used (about 10 MB). You can delete
 the folder at any time; the data are then downloaded again when needed.
 }
 
@@ -89,7 +90,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Renee Pesor \email{renee.pesor@ebs.ee}
+\strong{Maintainer}: Renee Pesor \email{renee.pesor@ebs.ee} [copyright holder]
 
 }
 \keyword{internal}

@@ -1,15 +1,17 @@
 Package: eefirms
 Type: Package
 Title: Estonian Company Data for Student Theses
-Version: 1.2.1
-Authors@R: person("Renee", "Pesor", email = "renee.pesor@ebs.ee", role = c("aut", "cre"))
+Version: 1.2.2
+Authors@R: person("Renee", "Pesor", email = "renee.pesor@ebs.ee", role = c("aut", "cre", "cph"))
 Description: Gives ready-to-use panel data on Estonian companies: revenue, profit,
     assets, employees and taxes paid, one row per company and year. The data come
-    from the annual reports in the Estonian e-Business Register (2019 onwards) and
-    from the Estonian Tax and Customs Board (2022 onwards). A monthly archive keeps
-    companies that have closed, so that panels do not contain only survivors. Made
-    for students without programming experience: every function works with zero or
-    one argument.
+    from the annual reports in the Estonian e-Business Register (2019 onwards,
+    <https://avaandmed.ariregister.rik.ee/en>) and from the open data of the
+    Estonian Tax and Customs Board (2022 onwards, <https://www.emta.ee/en>). A
+    monthly archive keeps companies that have closed, so that panels do not
+    contain only survivors. The prepared data are downloaded on first use and
+    cached. Made for students without programming experience: every function
+    works with zero or one argument.
 License: MIT + file LICENSE
 URL: https://github.com/Renkzzz/eefirms
 BugReports: https://github.com/Renkzzz/eefirms/issues

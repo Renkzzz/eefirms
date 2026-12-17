@@ -17,7 +17,8 @@ Downloads today's general-data file of the e-Business Register straight
 from the register (about 220 MB) and reads the contact data of every
 company: e-mail, mobile and phone numbers and website. One row per company
 (sole proprietors are not included). Use it, for example, to send a
-survey to the companies in your sample; \link{ee_join} shows how.
+survey: \link{ee_sampling} shows how to draw a random, stratified, cluster or
+quota sample of companies.
 }
 \details{
 Contact data change often, so they are not part of the eefirms data

@@ -98,9 +98,10 @@
 #' ee_save(s1, "survey_sample.xlsx")
 #' ```
 #' Many e-mail addresses belong to people: use them only to contact the
-#' companies and never publish them.
+#' companies and never publish them. To draw a random, stratified, cluster or
+#' quota sample instead, see [ee_sampling].
 #'
 #' @name ee_join
 #' @aliases joining merge-tables
-#' @seealso [ee_panel()], [ee_firms()], [ee_contacts()], [ee_details()], [ee_save()]
+#' @seealso [ee_panel()], [ee_firms()], [ee_contacts()], [ee_details()], [ee_sampling], [ee_save()]
 NULL

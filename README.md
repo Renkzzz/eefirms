@@ -100,7 +100,11 @@ Excel holds at most about one million rows, so the full table is saved as `.csv`
 ee_cite()
 ```
 
-Copy the text into your thesis. It includes the data version (a date), so others can repeat your analysis.
+Copy the reference into the reference list of your thesis, and the data sources into your data section. The reference includes the data version (a date), so others can repeat your analysis. In the text you can write, for example:
+
+> The company data come from the annual reports in the Estonian e-Business Register and from the Estonian Tax and Customs Board, prepared with the R package eefirms (Pesor, 2026).
+
+Use the year that `ee_cite()` shows. Using Zotero, Mendeley or LaTeX? `citation("eefirms")` gives the reference in BibTeX format.
 
 ## Add more data
 
@@ -120,6 +124,7 @@ c0 <- ee_contacts()              # today's e-mail, phone and website, straight f
 - **`ee_firms()`** shows each company as it is in the register today: number of owners and board members, foreign, company and state ownership, parent company, share capital, municipality, VAT number and pledges. Owners who are people are never named, only counted.
 - **`ee_details()`** has tables with several rows per company: quarterly taxes, exports by country, revenue by activity, owners that are companies, the register history (mergers, bankruptcy, ...) and pledges.
 - **`ee_contacts()`** downloads the register file of the day, so the e-mail addresses are always fresh, for example for a survey. Many addresses belong to people: use them only to contact the companies, and never publish them.
+- **A survey sample** (simple random, systematic, stratified by industry and size, cluster, quota, purposive, snowball, ...): run `?ee_sampling`.
 - **Step-by-step examples** of adding these tables to `d0` (one country's exports, all countries as columns, mergers, a survey list): run `?ee_join`.
 
 ## Before you write your thesis
@@ -149,7 +154,7 @@ c0 <- ee_contacts()              # today's e-mail, phone and website, straight f
 | `ee_save(data, "file.csv")` | Save a table to a CSV or Excel (`.xlsx`) file |
 | `ee_cite()` | How to cite the data |
 
-For more detail, type `?` and the function name, for example `?ee_panel`. How to combine tables: `?ee_join`.
+For more detail, type `?` and the function name, for example `?ee_panel`. How to combine tables: `?ee_join`. How to draw a survey sample: `?ee_sampling`.
 
 ## Most used columns
 

@@ -120,9 +120,10 @@ ee_save(s1, "survey_sample.xlsx")
 }\if{html}{\out{</div>}}
 
 Many e-mail addresses belong to people: use them only to contact the
-companies and never publish them.
+companies and never publish them. To draw a random, stratified, cluster or
+quota sample instead, see \link{ee_sampling}.
 }
 
 \seealso{
-\code{\link[=ee_panel]{ee_panel()}}, \code{\link[=ee_firms]{ee_firms()}}, \code{\link[=ee_contacts]{ee_contacts()}}, \code{\link[=ee_details]{ee_details()}}, \code{\link[=ee_save]{ee_save()}}
+\code{\link[=ee_panel]{ee_panel()}}, \code{\link[=ee_firms]{ee_firms()}}, \code{\link[=ee_contacts]{ee_contacts()}}, \code{\link[=ee_details]{ee_details()}}, \link{ee_sampling}, \code{\link[=ee_save]{ee_save()}}
 }

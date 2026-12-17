@@ -1,3 +1,14 @@
+# eefirms 1.2.2
+
+* New help page `?ee_sampling`: how to build a sampling frame (active
+  companies with industry, size and e-mail) and draw nine kinds of survey
+  samples with base R: simple random, systematic, stratified (also by industry
+  and size, with weights), cluster, quota, purposive, snowball,
+  self-selection and convenience samples, and how to compare who answered
+  with the frame.
+* README: how to cite eefirms in the text of a thesis and as BibTeX.
+* Prepared for CRAN.
+
 # eefirms 1.2.1
 
 * `ee_contacts()` reads the register file about four times faster: the first

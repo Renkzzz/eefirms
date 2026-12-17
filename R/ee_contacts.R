@@ -4,7 +4,8 @@
 #' from the register (about 220 MB) and reads the contact data of every
 #' company: e-mail, mobile and phone numbers and website. One row per company
 #' (sole proprietors are not included). Use it, for example, to send a
-#' survey to the companies in your sample; [ee_join] shows how.
+#' survey: [ee_sampling] shows how to draw a random, stratified, cluster or
+#' quota sample of companies.
 #'
 #' Contact data change often, so they are not part of the eefirms data
 #' versions: you always get the register as it is today. The first call of
@@ -34,8 +35,8 @@ ee_contacts <- function() {
   say("Downloading today's contact data from the e-Business Register (about 220 MB) and reading it.\n",
       "This takes about 2-5 minutes and happens once a day.")
   old <- options(timeout = max(3600, getOption("timeout", 60)))
+  on.exit(options(old), add = TRUE)
   res <- try_download(getOption("eefirms.contacts_url", contacts_url), zip)
-  options(old)
   if (!isTRUE(res)) return(contacts_offline(dir, res))
   x <- tryCatch(parse_contacts(zip), error = function(e) NULL)
   if (is.null(x) || nrow(x) < 3) {
